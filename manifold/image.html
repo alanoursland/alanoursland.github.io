@@ -1,0 +1,551 @@
+<!DOCTYPE html><meta charset="utf-8">
+<html>
+<head>
+  <style>
+        .marker {
+            fill: orange;
+            fill-opacity: 0.75;
+            stroke: black;
+            stroke-width: 0.5;
+            r: 3.0;
+        }
+        .ellipse_marker {
+            fill: none;
+            stroke: blue;
+            stroke-opacity: 0.5;
+            stroke-width: 0.25;
+        }
+        .data_point {
+            fill: black;
+            fill-opacity: 0.75;
+            stroke: none;
+            r: 0.3;
+        }
+        .voronoi_graph {
+            fill: none;
+            stroke: darkred;
+            stroke-width: 0.5;
+            stroke-opacity: 0.5;
+        }
+        .sample_marker {
+            fill: gray;
+            stroke: black;
+            stroke-width: 0.25;
+            stroke-opacity: 1.0;
+            r: 1.0;
+        }
+  </style>
+</head>
+  <body class="root">
+    <div>
+      Image URL:
+      <input id="image_input" type="text" size="80" value="blocks_big.png">
+      <br>
+      <button onclick="doSetImage()">Set Image</button>
+    </div>
+    <div>
+      <img id="image" />
+    </div>
+    <div>
+      <button onclick="doGrayscaleCanvas()">Grayscale to Canvas</button>
+    </div>
+    <div>
+      <canvas id="image_canvas" width="0" height="0"></canvas>
+    </div>
+    <div>
+      <button onclick="doFindEdges()">Find Edges</button>
+    </div>
+    <div>
+      <canvas id="edge_canvas" width="0" height="0"></canvas>
+    </div>
+    <div>
+      <button onclick="doExtractData()">Extract Data</button>
+      <button onclick="doAddFeature()">Add Feature</button>
+<!--       <button onclick="doUpdateFeatures()">Update</button> -->
+      <button onclick="doLearnManifold()">Learn Manifold</button>
+      <button onclick="doMemberCovariance()">Member Covariance</button>
+      <button onclick="doSampleConnection()">Sample Connection</button>
+    </div>
+    <div>
+      <svg id="feature_display" x="0" y="0" width="1" height="1">
+        <rect x="0%" y="0%" width="100%" height="100%" stroke="black" fill="none" stroke-width="1"/>
+      </svg>
+    </div>
+  </body>
+<!--   <script src="edge_detector.js"></script> -->
+  <script src="canny.js"></script>
+  <script src="kmeans.js"></script>
+  <script src="d3.js"></script>
+  <script src="cov.js"></script>
+  <script>
+    var svgns = "http://www.w3.org/2000/svg";
+    var data = {};
+    data.image = document.getElementById("image");
+    data.image_input = document.getElementById("image_input");
+    data.image_canvas = document.getElementById("image_canvas");
+    data.edge_canvas = document.getElementById("edge_canvas");
+    data.edge_features = [];
+    data.feature_markers = [];
+    data.feature_covs = []
+    data.ellipse_markers = [];
+    data.feature_display = document.getElementById("feature_display");
+    data.kmeans = new Kmeans();
+    data.vgDiagram = [];
+
+    function getRgba(src, row, col) {
+      var h = src.height;
+      var i = 4*(row*src.height + col);
+      var r = src.data[i+0];
+      var g = src.data[i+1];
+      var b = src.data[i+2];
+      var a = src.data[i+3];
+      return [r, g, b, a];
+    }
+
+    function setRgba(dst, row, col, rgba) {
+      var i = 4*(row*dst.height + col);
+      var r = dst.data[i+0] = rgba[0];
+      var g = dst.data[i+1] = rgba[1];
+      var b = dst.data[i+2] = rgba[2];
+      var a = dst.data[i+3] = rgba[3];
+    }
+
+    function imageGrayscaleTransform(src, row, col) {
+      var rgba = getRgba(src, row, col);
+      return rgbaGrayscale(rgba);
+    }
+
+    function createContrastMap(src) {
+      var list = [];
+      var seen = [];
+      while (seen.length < 256) {
+        seen.push(false);
+      }
+
+      // Find unique greyscale values.
+      // We assume this is grayscale and only look at the red channel.
+      for (var i = 0; i < src.data.length; i+=4) {
+        var c = src.data[i];
+        if (!seen[c]) {
+          seen[c] = true;
+          list.push(c);
+        }
+      }
+      list.sort(function(a, b) { return a-b; });
+
+      // console.log(seen);
+      // console.log(list);
+
+      // build the new map
+      var step = 256 / list.length;
+      var current = 0.0;
+      var map = [];
+      for (var i = 0; i < list.length; i++) {
+        var list_i = list[i];
+        var list_value = Math.round(current);
+        while (map.length <= list_i) {
+          map.push(list_value);
+        }
+        current += step;
+      }
+
+      // console.log(map);
+
+      return function (rgba) {
+        var c = map[rgba[0]];
+        return [c, c, c, rgba[3]];
+      };
+    }
+
+    function createColorMapTransform(color_map) {
+      return function(src, row, col) {
+        var rgba = getRgba(src, row, col);
+        return color_map(rgba);
+      }
+    }
+
+    function transformBuffer(src, dst, xform_fn) {
+      var w = src.width;
+      var h = src.height;
+      if (dst.width != w || dst.height != h) {
+        return false;
+      }
+      for(var row = 0; row < h; row++) {
+        for(var col = 0; col < w; col++) {
+          var rgba = xform_fn(src, row, col);
+          setRgba(dst, row, col, rgba);
+        }
+      }
+      return true;
+    }
+
+    function rgbaGrayscale(rgba) {
+      var y = 0.2989*rgba[0] + 0.5870*rgba[1] + 0.1140*rgba[2];
+      return [y, y, y, rgba[3]];
+    }
+
+    function doSetImage() {
+      var image_url = data.image_input.value;
+      data.image.setAttribute("src", image_url);
+    }
+
+    function doGrayscaleCanvas() {
+      try {
+        if (!data.image.hasAttribute("src")) return;
+        var w = image.width;
+        var h = image.height;
+
+        var canvas = data.image_canvas;
+        canvas.width = w;
+        canvas.height = h;
+
+        var context = canvas.getContext('2d');
+        context.drawImage(data.image, 0, 0);
+
+        var buffer1 = context.getImageData(0, 0, w, h);
+        var buffer2 = context.getImageData(0, 0, w, h);
+
+        var color_transform = imageGrayscaleTransform;
+        transformBuffer(buffer1, buffer2, color_transform);
+
+        var contrast_map = createContrastMap(buffer2);
+        color_transform = createColorMapTransform(contrast_map);
+        transformBuffer(buffer2, buffer1, color_transform);
+
+        context.putImageData(buffer1, 0, 0);
+      } catch(e) {
+        alert(e);
+        alert("See README for instructions to fix cross domain errors.");
+      }
+    }
+
+    function doFindEdges() {
+      var w = data.image_canvas.width;
+      var h = data.image_canvas.height;
+
+      var canvas = data.edge_canvas;
+      var image_data = data.image_canvas.getContext('2d').getImageData(0, 0, w, h);
+      canvas.width = w;
+      canvas.height = h;
+
+      var edge_context = canvas.getContext('2d');
+      var edge_data = edge_context.getImageData(0, 0, w, h);
+
+      edge_context.putImageData(image_data, 0, 0);
+
+      canny_result = CannyJS.canny(canvas, ht=50, lt=25, sigmma=1.4, kernelSize=3);
+
+      // overwrites the original canvas
+      canny_result.drawOn(canvas);
+    }
+
+    function doExtractData() {
+      clearCovarianceMarkers();
+      // reset the data/feature display
+      data.kmeans = new Kmeans();
+      data.edge_features = [];
+      data.feature_markers = [];
+      while (data.feature_display.firstChild) {
+          data.feature_display.removeChild(data.feature_display.firstChild);
+      }
+
+      // set up the display for the current edge data.
+      var scale = 2;
+      var w = data.edge_canvas.width;
+      var h = data.edge_canvas.height;
+      data.feature_display.setAttribute("width", scale*w);
+      data.feature_display.setAttribute("height", scale*h);
+      data.feature_display.setAttribute("viewBox", "0 0 " + w + " " + h);
+
+      // add all of the data.
+      var edge_data = data.edge_canvas.getContext('2d').getImageData(0, 0, w, h);
+      for(var row = 0; row < h; row++) {
+        for(var col = 0; col < w; col++) {
+          var px = getRgba(edge_data, row, col);
+          if (px[0] > 200) {
+            data.edge_features.push({x: col, y: row});
+            data.kmeans.addData(col, row);
+          }
+        }
+      }
+
+      data.kmeans.removeSamples(data.kmeans.data.length / 3);
+
+      // create markers for all of the data
+      for(var i = 0; i < data.kmeans.data.length; i++) {
+        var marker = document.createElementNS(svgns, "circle");
+        marker.setAttribute("cx", data.kmeans.data[i].x);
+        marker.setAttribute("cy", data.kmeans.data[i].y);
+        marker.setAttribute("class", "data_point");
+        data.feature_display.appendChild(marker);
+      }
+    }
+
+    function doAddFeature() {
+      // find feature with highest error.
+      // find data closest to that feature.
+      var worstDistance = 0;
+      var worstFeature = 0;
+      var worstData = 0;
+      var worstSum = 0;
+      for (var featureIndex = 0; featureIndex < data.kmeans.features.length; featureIndex++) {
+        var closestPt = data.kmeans.getClosestNotEqualData(featureIndex);
+        var closestDistance = data.kmeans.getDistanceSquare(closestPt, featureIndex);
+        worstSum += closestDistance;
+        if (closestDistance > worstDistance) {
+          worstDistance = closestDistance;
+          worstFeature = featureIndex;
+          worstData = closestPt;
+        }
+      }
+      console.log(worstDistance, worstSum / data.kmeans.features.length);
+      // var worstFeature = data.kmeans.getWorstFeature();
+      // var closestPt = data.kmeans.getClosestNotEqualData(worstFeature);
+      var pt = data.kmeans.data[worstData];
+
+      data.kmeans.addFeature(pt.x, pt.y);
+
+      addFeatureMarker(pt);
+
+      doUpdateFeatures();
+    }
+
+    function addFeatureMarker(pt) {
+      clearCovarianceMarkers();
+      var marker = document.createElementNS(svgns, "circle");
+      marker.setAttribute("cx", pt.x);
+      marker.setAttribute("cy", pt.y);
+      marker.setAttribute("class", "marker");
+      data.feature_display.appendChild(marker);
+      data.feature_markers.push(marker);
+      updateVoronoi();
+    }
+
+    function updateFeatureMarkers() {
+      clearCovarianceMarkers();
+      for (var i = 0; i < data.kmeans.features.length; i++) {
+        var pt = data.kmeans.features[i];
+        var marker = data.feature_markers[i];
+        marker.setAttribute("cx", pt.x);
+        marker.setAttribute("cy", pt.y);
+      }
+      updateVoronoi();
+    }
+
+    function doUpdateFeatures() {
+      clearCovarianceMarkers();
+      var hasChange = data.kmeans.update();
+      if (hasChange) {
+        updateFeatureMarkers();
+        window.setTimeout(doUpdateFeatures, 25);
+      } else {
+        var worstSum = 0;
+        var worstDistance = 0;
+        for (var featureIndex = 0; featureIndex < data.kmeans.features.length; featureIndex++) {
+          var closestPt = data.kmeans.getClosestNotEqualData(featureIndex);
+          var closestDistance = data.kmeans.getDistanceSquare(closestPt, featureIndex);
+          worstSum += closestDistance;
+          if (closestDistance > worstDistance) {
+            worstDistance = closestDistance;
+          }
+        }
+        console.log("done", worstDistance, worstSum / data.kmeans.features.length);
+      }
+
+    }
+
+    function doLearnManifold() {
+      clearCovarianceMarkers();
+      var pt = data.kmeans.splitFeatureWithMaxOffset();
+      addFeatureMarker(pt);
+      doLearnManifoldUpdate()
+    }
+
+    function doLearnManifoldUpdate() {
+      clearCovarianceMarkers();
+      var hasChange = data.kmeans.update();
+      if (hasChange) {
+        updateFeatureMarkers();
+        window.setTimeout(doLearnManifoldUpdate, 25);
+      } else {
+        var worstSum = 0;
+        var worstDistance = 0;
+        for (var featureIndex = 0; featureIndex < data.kmeans.features.length; featureIndex++) {
+          var closestPt = data.kmeans.getClosestNotEqualData(featureIndex);
+          var closestDistance = data.kmeans.getDistanceSquare(closestPt, featureIndex);
+          worstSum += closestDistance;
+          if (closestDistance > worstDistance) {
+            worstDistance = closestDistance;
+          }
+        }
+        console.log(worstDistance, worstSum / data.kmeans.features.length);
+        var manifoldErrorTolerance = 10;
+        if (worstDistance > manifoldErrorTolerance || isNaN(worstDistance)) {
+          window.setTimeout(doLearnManifold, 25);
+        }
+      }
+    }
+
+    function clearCovarianceMarkers() {
+      // remove previous ellipses
+      while (data.ellipse_markers.length > 0) {
+        data.feature_display.removeChild(data.ellipse_markers.pop());
+      }
+      data.feature_covs = [];
+    }
+
+    function buildFeatureCovariances() {
+      if (data.feature_covs.length > 0) return;
+      var kmeans = data.kmeans;
+      for (var featureIndex = 0; featureIndex < kmeans.features.length; featureIndex++) {
+        var members = kmeans.getMembers(featureIndex);
+        var memberData = [];
+        for(var i =0; i < members.length; i++) {
+          var pt = kmeans.data[members[i]];
+          memberData.push([pt.x, pt.y]);
+        }
+        var feature_cov = cov(memberData);
+        data.feature_covs.push(feature_cov);
+      }
+    }
+
+    function doMemberCovariance() {
+      clearCovarianceMarkers();
+      buildFeatureCovariances();
+      // add new ellipses
+      var kmeans = data.kmeans;
+      for (var featureIndex = 0; featureIndex < kmeans.features.length; featureIndex++) {
+        var feature = kmeans.features[featureIndex];
+        var feature_cov = data.feature_covs[featureIndex];
+        var feature_eig = cov_eig(feature_cov[0], feature_cov[1], feature_cov[3]);
+
+        var eig_val = feature_eig[0];
+        var eig_vecs = feature_eig[1];
+        var eig_vec1 = eig_vecs[0];
+        var eig_vec2 = eig_vecs[1];
+        if (eig_val[0] < 1) eig_val[0] = 1;
+        if (eig_val[1] < 1) eig_val[1] = 1;
+        var angle = Math.atan2(eig_vec1[1], eig_vec1[0]) * 180 / Math.PI;
+        // console.log(eig_val);
+        var ellipse = document.createElementNS(svgns, "ellipse");
+        ellipse.setAttribute("cx", 0);
+        ellipse.setAttribute("cy", 0);
+        ellipse.setAttribute("rx", Math.sqrt(eig_val[0]));
+        ellipse.setAttribute("ry", Math.sqrt(eig_val[1]));
+        ellipse.setAttribute(
+          "transform",
+          "translate(" + feature.x + " " + feature.y + ") " + "rotate(" + angle + ")");
+        ellipse.setAttribute("class", "ellipse_marker");
+        data.ellipse_markers.push(ellipse);
+        data.feature_display.appendChild(ellipse);
+      }
+    }
+
+    var samplePts = [];
+    var featureIndex = 0;
+    function doSampleConnection() {
+      while(samplePts.length > 0) data.feature_display.removeChild(samplePts.pop());
+
+      buildFeatureCovariances();
+      var kmeans = data.kmeans;
+      var featureConnect = new Set();
+
+      for(var i=0; i<500; i++) {
+        var f = kmeans.features[featureIndex];
+        var cov = data.feature_covs[featureIndex];
+        var sample = cov_sample(f.x, f.y, cov[0], cov[1], cov[3]);
+        // var sample = cov_sample(f.x, f.y, 1, 0, 0, 1);
+
+        var sample_marker = document.createElementNS(svgns, "circle");
+        sample_marker.setAttribute("cx", sample[0]);
+        sample_marker.setAttribute("cy", sample[1]);
+        sample_marker.setAttribute("class", "sample_marker");
+
+        samplePts.push(sample_marker);
+        data.feature_display.appendChild(sample_marker);
+
+        // find the closest feature.
+        var closestFeature = kmeans.findClosestFeature(sample);
+        if (closestFeature != featureIndex) {
+          featureConnect.add(closestFeature);
+        }
+
+      }
+      // look for two way connections.
+      console.log(featureConnect);
+      featureIndex++;
+      if (featureIndex >= kmeans.features.length) featureIndex = 0;
+    }
+
+    function updateVoronoi() {
+      undisplayList(data.feature_display, data.vgDiagram);
+
+      // convert the feature points to display coordinates
+      var features = data.kmeans.features;
+      var displayFeatures = arrayInit2d(features.length, 2, 0);
+      for (var i = 0; i < features.length; i++) {
+          displayFeatures[i][0] = features[i].x;
+          displayFeatures[i][1] = features[i].y;
+      }
+      data.vgDiagram = d3.geom.voronoi(displayFeatures);
+      displayPolygonList(data.feature_display, data.vgDiagram, "voronoi_graph");
+    }
+
+    function undisplayList(parent, list) {
+      for (var i = 0; i < list.length; i++) {
+          try { parent.removeChild(list[i].display); } catch(err) {}
+      }
+    }
+
+    function displayPolygonList(parent, polygonList, styleName) {
+        for (var i = 0; i < polygonList.length; i++) {
+            displayPolygon(parent, polygonList[i], styleName);
+        }
+    }
+
+    function displayPolygon(parent, ptList, styleName) {
+      var d = "M" + ptList[0][0] + "," + ptList[0][1];
+      for (var i = 1; i < ptList.length; i++) {
+          d += "L" + ptList[i][0] + "," + ptList[i][1];
+      }
+      d += "Z";
+      ptList.display = document.createElementNS(svgns, "path");
+      ptList.display.setAttribute("class", styleName);
+      ptList.display.setAttribute("d", d);
+      parent.appendChild(ptList.display);
+    }
+
+    function arrayInit(count, initialValue) {
+      var result = [];
+      result.length = count;
+      result.fill(initialValue);
+      return result;
+    }
+
+    function arrayInit2d(count1, count2, initialValue) {
+      var result = [];
+      result.length = count1;
+      for (var i = 0; i < result.length; i++) {
+          result[i] = arrayInit(count2, initialValue);
+      }
+      return result;
+    }
+
+    var timer_count = 0;
+    function doTimer() {
+      switch(timer_count) {
+        case 0: doSetImage(); break;
+        case 1: doGrayscaleCanvas(); break;
+        case 2: doFindEdges(); break;
+        case 3: doExtractData(); break;
+        case 4: return;
+      }
+      timer_count++;
+      setTimeout(doTimer, 1500);
+    }
+    var timer_id = setTimeout(doTimer, 1000);
+
+  </script>
+</html>
+
+<!-- http://yourhead.com/_site/assets/img/blocks_big.png --/>

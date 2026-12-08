@@ -1,0 +1,15 @@
+Exploration of:
+- Using Canvas for image processing.
+- Dynamically growing feature count in kmeans.
+- Using Kmeans to identify features for line detection.
+
+Canvas cross-domain policy requires a webserver.
+
+Run commands:
+cd experimental/users/alanou/lines
+python -m SimpleHTTPServer
+or
+python3 -m http.server
+
+Open:
+http://localhost:8000/image.html

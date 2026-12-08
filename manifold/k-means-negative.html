@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>RBF MaxEnt</title>
+    <style>
+        .root {
+            margin: 0px;
+            padding: 0px;
+        }
+        .buttons {
+            position: absolute;
+            top: 0px;
+            height: 400px;
+            left: 450px;
+            width: 150px;
+            border-width: 1px;
+            border-color: black;
+            border-style: solid;
+        }
+        .marker {
+            fill: orange;
+            stroke: black;
+        }
+        .data_point {
+            fill: black;
+            fill-opacity: 0.75;
+            stroke: none;
+            r: 1.25;
+        }
+        .feature_point {
+            fill: orange;
+            stroke: black;
+            stroke-width: 0.5;
+            r: 2.5;
+        }
+        .negative_data {
+            fill: blue;
+            fill-opacity: 0.75;
+            stroke: none;
+            r: 0.75;
+        }
+        .negative_feature {
+            fill: lightblue;
+            stroke: black;
+            stroke-width: 0.5;
+            r: 2.0;
+        }
+        .voronoi_graph {
+            fill: none;
+            stroke: black;
+            stroke-width: 0.5;
+        }
+        .negative_voronoi_graph {
+            fill: lightblue;
+            fill-opacity: 0.25;
+            stroke: black;
+            stroke-width: 0.5;
+        }
+    </style>
+</head>
+<body class="root">
+    <svg id="display" x="0" y="0" width="400" height="400">
+        <rect x="0%" y="0%" width="100%" height="100%" stroke="black" fill="none" stroke-width="1"/>
+    </svg>
+    <div class="buttons" >
+        <button onclick="reset()" >Reset All</button>
+        <button onclick="start()" >Run</button>
+        <button onclick="updateAndLog()" >Step</button>
+        <button onclick="resetFeatures()" >Randomize All Features</button>
+        <button onclick="shakeFeatures(featurePoints)" >ShakeFeatures</button>
+        <button onclick="setToolAddFeature()" >Add Feature</button>
+        <button onclick="setToolRemoveFeature()" >Remove Feature</button>
+        <button onclick="clearPoints()" >Remove All Data</button>
+        <button onclick="addData(100)" >Add 100 Data</button>
+        <button onclick="addSpiralData()" >Add Spiral Data</button>
+        <button onclick="setToolDrawData()" >Draw Data</button>
+        <button onclick="sampleHalfData()" >Sample Half Data</button>
+        <button onclick="logEntropy()" >Log Entropy</button>
+        <button onclick="useKMeans = true; logEntropy();" >Use K-Means</button>
+        <button onclick="useKMeans = false; logEntropy();" >Use Entropy K-Means</button>
+    </div>
+    <script src="geom.js"></script>
+    <script>
+        var displayScale = 400;
+        function pagePoint(evt) {
+            return new Point(evt.pageX, evt.pageY);
+        }
+        function displayToData(pt) {
+            return new Point(pt.x/400, pt.y/400);
+        }
+        
+        function dataToDisplay(pt) {
+            return new Point(pt.x*400, pt.y*400);
+        }
+        
+        var svgns = "http://www.w3.org/2000/svg";
+        var classes = [];
+        function ClassificationPoint(pt, marker) {
+            this.pt = pt;
+            this.marker = marker;
+        }
+        
+        function addClassicationPoint(evt) {
+            var marker = document.createElementNS(svgns, "circle");
+            marker.setAttribute("cx", evt.pageX);
+            marker.setAttribute("cy", evt.pageY);
+            marker.setAttribute("r", 5);
+            marker.setAttribute("class", "marker");
+            document.getElementById("display").appendChild(marker);
+            classes.push(new ClassificationPoint(displayToData(pagePoint(evt)), marker));
+        }
+        
+        function removeClassificationPoint(evt) {
+            var pt = displayToData(pagePoint(evt));
+            var min = 1000;
+            var targetIndex = -1;
+            for(var i=0; i < classes.length; i++) {
+                var d = classes[i].pt.distance(pt);
+                if (d < min) {
+                    min = d;
+                    targetIndex = i;
+                }
+            }
+            if (targetIndex >= 0) {
+                var targetClass = classes[targetIndex];
+                document.getElementById("display").removeChild(targetClass.marker);
+                classes.remove(targetClass);
+            }
+        }
+        
+        function setToolRemoveFeature() {currentTool = REMOVE_FEATURE;}
+        function setToolAddFeature() {currentTool = ADD_FEATURE;}
+        function setToolDrawData() {currentTool = DRAW_DATA;}
+        
+        var NIL_TOOL = 0;
+        var REMOVE_FEATURE = 1;
+        var ADD_FEATURE = 2;
+        var DRAW_DATA = 3;
+        
+        var currentTool = NIL_TOOL;
+        
+        function mousedownhandler(evt) {
+            switch(currentTool) {
+                case REMOVE_FEATURE: {
+                    removeFeature(evt.pageX/displayScale, evt.pageY/displayScale);
+                    break;
+                }
+                case ADD_FEATURE: {
+                    addFeature(evt.pageX/displayScale, evt.pageY/displayScale);
+                    break;
+                }
+                case DRAW_DATA: {
+                    addDataPoints(evt.pageX/displayScale, evt.pageY/displayScale);
+                    break;
+                }
+                default: break;
+            }
+            //addDataPoints(evt);
+        }
+        function mousemovehandler(evt) {
+            switch(currentTool) {
+                case DRAW_DATA: {
+                    if (evt.which == 1) {
+                        addDataPoints(evt.pageX/displayScale, evt.pageY/displayScale);
+                    }
+                    break;
+                }
+                default: break;
+            }
+        }
+        
+        
+        document.getElementById("display").addEventListener("mousedown", mousedownhandler);
+        document.getElementById("display").addEventListener("mousemove", mousemovehandler);
+    </script>
+    <script src="d3.js"></script>
+    <script src="rbf.js"></script>
+    <script src="rbf_display.js"></script>
+    <script src="algorithm.js"></script>
+    <script src="data.js"></script>
+    <script>
+        var displayRoot = document.getElementById("display");
+        var dataPoints = [];
+        var featurePoints = [];
+        var vgDiagram = [];
+        var classificationCounts = [];
+
+        function reset() {
+            undisplayList(displayRoot, dataPoints);
+            undisplayList(displayRoot, featurePoints);
+            
+//            dataPoints = sampleDataPointList(1000, 2, Math.random);
+            dataPoints = [];
+            negativeData = sampleDataPointList(5000, 2, Math.random);
+            featurePoints = sampleDataPointList(50, 2, Math.random);
+
+            displayPointList(displayRoot, featurePoints, "feature_point");
+            displayPointList(displayRoot, dataPoints, "data_point");
+            displayPointList(displayRoot, negativeData, "negative_data");
+
+            addSpiralData();
+            
+            updateVoronoi();
+            classificationCounts = arrayInit(featurePoints.length, 0);
+        }
+        
+        function clearPoints() {
+            undisplayList(displayRoot, dataPoints);
+            dataPoints = [];
+        }
+        
+        function addData(n) {
+            var newData = sampleDataPointList(n, 2, Math.random);
+            displayPointList(displayRoot, newData, "data_point");
+            Array.prototype.push.apply(dataPoints, newData)
+        }
+        
+        function resetFeatures() {
+            var n = featurePoints.length;
+            undisplayList(displayRoot, featurePoints);
+            
+            featurePoints = sampleDataPointList(n, 2, Math.random);
+
+            displayPointList(displayRoot, featurePoints, "feature_point");
+
+            updateVoronoi();
+
+            classificationCounts = arrayInit(featurePoints.length, 0);
+        }
+        
+        function addDataPoints(x, y) {
+            var rng = function() { return (Math.random()-0.5) * (Math.random()-0.5) / 5; };
+            var result = [];
+            for(var i = 0; i < 5; i++) {
+                result.push([rng()+x, rng()+y]);
+            }
+            displayPointList(displayRoot, result, "data_point");
+            dataPoints = dataPoints.concat(result);
+        }
+        
+        function shakeFeatures(features) {
+            for (var i = 0; i < features.length; i++) {
+                arrayAddInPlace(features[i], [0.1*(Math.random()-0.5), 0.1*(Math.random()-0.5)]);
+            }
+            // update feature display
+            updatePointList(displayRoot, features);
+
+            updateVoronoi();
+        }
+        
+        var correction = [];
+        var membership = [];
+        var useKMeans = true;
+        function update() {
+            featurePoints.forEach(function(currentValue) { currentValue.negativeFeature = true; });
+            featurePoints.slice(0, 25).forEach(function(currentValue) { currentValue.negativeFeature = false; });
+            if (useKMeans) {
+                var distances = calculateDistances(featurePoints, dataPoints);
+                updateKMeans(featurePoints, negativeData, distances, classificationCounts, 0.5);
+                updateKMeansEntropy(featurePoints, dataPoints, distances, classificationCounts, 0.25);
+                updateNegativeRepulse(featurePoints, dataPoints, distances, 0.05);
+            } else {
+                updateNegativeRepulse(featurePoints, dataPoints, distances, 0.05);
+//                updateKMeansEntropy(featurePoints, dataPoints, classificationCounts);
+            }
+            
+            // update feature display
+            updatePointList(displayRoot, featurePoints);
+            updateVoronoi();
+        }
+        
+        function updateAndLog() {
+            update();
+            logEntropy();
+//            console.log("correction", correction);
+//            console.log("membership", membership);            
+        }
+        
+        function removeFeature(x, y) {
+            var d = ptListDistanceSquares([x, y], featurePoints);
+            var index = arrayMinIndex(d);
+            
+            undisplayItem(displayRoot, featurePoints[index]);
+
+            featurePoints.splice(index, 1);
+            
+            updateVoronoi();
+        }
+        
+        function addFeature(x, y) {
+            var item = [x, y];
+            featurePoints.push(item);
+            
+            displayPointList(displayRoot, [item], "feature_point");
+            
+            updateVoronoi();
+        }
+        
+        function sampleHalfData() {
+            undisplayList(displayRoot, dataPoints);
+            
+            var sampleSet = arrayInit(dataPoints.length, false);
+            var sampleCount = 0;
+            while (sampleCount < dataPoints.length / 2) {
+                var i = getRandomInt(0, sampleSet.length);
+                if (!sampleSet[i]) {
+                    sampleSet[i] = true;
+                    sampleCount++;
+                }
+            }
+            var newControlPoints = [];
+            for (var i = 0; i < dataPoints.length; i++) {
+                if (sampleSet[i]) {
+                    newControlPoints.push(dataPoints[i]);
+                }
+            }
+            dataPoints = newControlPoints;
+            
+            displayPointList(displayRoot, dataPoints, "data_point");
+        }
+
+        function getRandomInt(min, max) {
+            return Math.floor(Math.random() * (max - min)) + min;
+        }
+        
+        var intervalId = null;
+        function start() {
+            if (intervalId) {
+                window.clearInterval(intervalId);
+                intervalId = null;
+                logEntropy();
+            } else {
+                intervalId = window.setInterval(update, 20);
+            }
+        }
+        
+        function logEntropy() {
+            var sum = classificationCounts.reduce(reduceSum);
+            var p = classificationCounts.map(mapBindScale(1/sum));
+            var entropy = -arrayEntropy(p);
+//            console.log(entropy, classificationCounts, sum / classificationCounts.length);
+        }
+        
+//        document.getElementById("display").addEventListener("mousedown", start);
+    
+        reset();
+    </script>
+</body>
+</html>

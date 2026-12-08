@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>Decimal to Hexadecimal Calculator</title>
+<script async src="//pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"></script>
+<script>
+     (adsbygoogle = window.adsbygoogle || []).push({
+          google_ad_client: "ca-pub-6452059788192227",
+          enable_page_level_ads: true
+     });
+</script>
+	 </head>
+<body>
+<p>
+	Decimal / Hexadecimal Conversion Calculator
+</p>
+<p>
+	Dec:<br><textarea cols="38" rows="1" id="dec_edit" title="Decimal value" onfocus="selectAll(event.target)"></textarea>
+</p>
+<p>
+	Hex:<br><textarea cols="38" rows="1" id="hex_edit" title="Hex value" onfocus="selectAll(event.target)"></textarea>	
+</p>
+
+<script src="BigInteger.min.js"></script>
+<script>
+	var lastDec = "";
+	var lastHex = "";
+	var dec_edit = document.getElementById("dec_edit");
+	var hex_edit = document.getElementById("hex_edit");
+	function convert() {
+		var dec = cleanDec(dec_edit.value);
+		var hex = dec2hex(dec);
+
+		//alert(dec + " " + hex);
+		document.getElementById("hex_edit").value = hex;
+	}
+
+	function dec2hex() {
+		var cleanStr = cleanDec(dec_edit.value);
+		dec_edit.value = cleanStr;
+		var hexs = [];
+		var strs = cleanStr.split(" ");
+		for (var i = 0; i < strs.length; i++) {
+			var str = strs[i];
+			if (str == "") continue;
+			var dec = bigInt(str, 10);
+			var hex = dec.toString(16);
+			hexs.push(hex);
+		}
+		hex_edit.value = hexs.join(" ");
+		
+		if (diff(cleanStr, lastDec) > 1) {
+			hex_edit.focus();
+		}
+		
+		lastDec = dec_edit.value;
+		lastHex = hex_edit.value;
+	}
+	
+	function hex2dec() {
+		var cleanStr = cleanHex(hex_edit.value);
+		hex_edit.value = cleanStr;
+		var decs = [];
+		var strs = cleanStr.split(" ");
+		for (var i = 0; i < strs.length; i++) {
+			var str = strs[i];
+			if (str == "") continue;
+			var hex = bigInt(str, 16);
+			var dec = hex.toString(10);
+			decs.push(dec);
+		}
+		dec_edit.value = decs.join(" ");
+		
+		if (diff(hex_edit, lastHex) > 1) {
+			dec_edit.focus();
+		}
+		
+		lastDec = dec_edit.value;
+		lastHex = hex_edit.value;
+	}
+	
+	var DEC_CHARS = "0123456789";
+	var HEX_CHARS = "0123456789abcdefABCDEF";
+	function cleanDec(str) {
+		return cleanStr(str, DEC_CHARS);
+	}
+	function cleanHex(str) {
+		return cleanStr(str, HEX_CHARS);
+	}
+	function cleanStr(str, set) {
+		var result = "";
+		for (var i = 0; i < str.length; i++) {
+		  c = str.charAt(i);
+		  if (set.indexOf(c) >= 0) {
+			  result = result + c;
+		  } else {
+			  result = result + " ";
+		  }
+		}	
+		return result.toUpperCase();
+	}
+	
+	dec_edit.addEventListener('input', dec2hex, false);
+	hex_edit.addEventListener('input', hex2dec, false);
+	
+	function selectAll(target) {
+		target.select();
+	}
+	function diff(str1, str2) {
+		if (str1.length == 0) return 0;
+		var delta = Math.abs(str1.length - str2.length);
+		if (delta < 2 && delta > -2) {
+			delta = 0;
+			for (var i = 0; i < Math.min(str1.length, str2.length); i++) {
+				if (str1.charAt(i) == str2.charAt(i)) continue;
+				if (i > 0 && str1.charAt(i-1) == str2.charAt(i)) continue;
+				if (i > 0 && str1.charAt(i) == str2.charAt(i-1)) continue;
+				delta = delta + 1;
+			}
+		}
+		return delta;
+	}
+</script>
+<script async src="//pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"></script>
+<!-- Calculator Ad -->
+<ins class="adsbygoogle"
+     style="display:block"
+     data-ad-client="ca-pub-6452059788192227"
+     data-ad-slot="5986937087"
+     data-ad-format="auto"></ins>
+<script>
+(adsbygoogle = window.adsbygoogle || []).push({});
+</script>
+</body>
+</html>

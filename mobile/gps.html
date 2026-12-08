@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>GPS</title>
+	<style>
+		.active {background-color: red}
+	</style>
+</head>
+<body>
+<p>GPS</p>
+<button onclick="sampleGps()">Sample GPS</button>
+<button onclick="trackGps(event)">Track GPS</button>
+
+<p>Status: <span id="status"></span></p>
+<p>Timestamp: <span id="timestamp"></span></p>
+<p>Latitude: <span id="latitude"></span></p>
+<p>Longitude: <span id="longitude"></span></p>
+<p>Heading: <span id="heading"></span></p>
+<p>Speed: <span id="speed"></span></p>
+<p>Altitude: <span id="altitude"></span></p>
+<p>Floor Level: <span id="floor_level"></span></p>
+<p>Accuracy: <span id="accuracy"></span></p>
+<p>Altitude Accuracy: <span id="altitude_accuracy"></span></p>
+
+<script>
+	var trackingId;
+	function startTimer() {
+		if (trackingId) return;
+		if (location.protocol != 'https:' && location.protocol != 'file:') {
+  		  setText('status', 'Geolocation requires https!');
+		} else if (navigator.geolocation) {
+		  setText('status', 'GPS is tracking.');
+		  trackingId = navigator.geolocation.watchPosition(geoSuccess, geoError, geoOptions);
+		} else {
+		  setText('status', 'Geolocation is not supported for this Browser/OS.');
+		}
+	}
+	function stopTimer() {
+		setText('status', 'GPS is not tracking.');
+		navigator.geolocation.clearWatch(trackingId);
+		trackingId = undefined;
+	}
+	
+	var geoOptions = {
+		enableHighAccuracy: true,
+		timeout: 10 * 1000
+	};
+	
+	function trackGps(event) {
+		if (trackingId) {
+			stopTimer();
+			event.target.removeAttribute("class");
+		} else {
+			startTimer();
+			event.target.setAttribute("class", "active");
+		}
+	}
+	
+	function geoSuccess(position) {
+		setText('timestamp', position.timestamp)
+		setText('latitude', position.coords.latitude)
+		setText('longitude', position.coords.longitude)
+		setText('accuracy', position.coords.accuracy)
+		setText('heading', position.coords.heading)
+		setText('speed', position.coords.speed)
+		setText('altitude', position.coords.altitude)
+		setText('floor_level', position.coords.floor_level)
+		setText('accuracy', position.coords.accuracy)
+		setText('altitude_accuracy', position.coords.altitude_accuracy)
+	}
+	
+	function geoError(error) {
+		setText('status', error);
+	}
+	
+	function setStatus(msg) {
+		document.getElementById('status').innerHTML = msg;
+	}
+	
+	function setText(id, msg) {
+		if (msg == null) msg="";
+		document.getElementById(id).innerHTML = msg;		
+	}
+	
+	function sampleGps() {
+		if (location.protocol != 'https:' && location.protocol != 'file:') {
+  		  setText('status', 'Geolocation requires https!');
+		} else if (navigator.geolocation) {
+		  setText('status', 'Geolocation is supported!');
+		  navigator.geolocation.getCurrentPosition(geoSuccess, geoError, geoOptions);
+		} else {
+		  setText('status', 'Geolocation is not supported for this Browser/OS.');
+		}
+	}
+</script>
+</body>
+</html>

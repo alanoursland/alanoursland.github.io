@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>Timestamp / Date Calculator</title>
+<script async src="//pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"></script>
+<script>
+     (adsbygoogle = window.adsbygoogle || []).push({
+          google_ad_client: "ca-pub-6452059788192227",
+          enable_page_level_ads: true
+     });
+</script>
+	 </head>
+<body>
+<p>
+	Timestamp / Date Conversion Calculator (ISO 8601)
+</p>
+<p>
+	Timestamp:<br><textarea cols="38" rows="1" id="timestamp_edit" title="Timestamp value" onfocus="selectAll(event.target)"></textarea>
+</p>
+<p>
+	Date:<br><textarea cols="38" rows="1" id="date_edit" title="Date value" onfocus="selectAll(event.target)"></textarea>	
+</p>
+<p>
+    <button onclick="now();">Now</button>
+</p>
+
+
+<script>
+	var lastTs = "";
+	var lastDate = "";
+	var timestamp_edit = document.getElementById("timestamp_edit");
+	var date_edit = document.getElementById("date_edit");
+	function convert() {
+		var ts = cleanTs(timestamp_edit.value);
+		var date = ts2date(ts);
+
+		//alert(ts + " " + date);
+		document.getElementById("date_edit").value = date;
+	}
+
+	function ts2date() {
+		var cleanStr = cleanTs(timestamp_edit.value);
+		timestamp_edit.value = cleanStr;
+		var dates = [];
+		var strs = cleanStr.split(" ");
+		for (var i = 0; i < strs.length; i++) {
+			var str = strs[i];
+			if (str == "") continue;
+			var ts = parseInt(str, 10);
+			var date = new Date(ts);
+			dates.push(date.toISOString());
+		}
+		date_edit.value = dates.join(" ");
+		
+		if (diff(cleanStr, lastTs) > 1) {
+			date_edit.focus();
+		}
+		
+		lastTs = timestamp_edit.value;
+		lastDate = date_edit.value;
+	}
+	
+	function date2ts() {
+		var cleanStr = cleanDate(date_edit.value);
+		date_edit.value = cleanStr;
+		var tss = [];
+		var strs = cleanStr.split(" ");
+		for (var i = 0; i < strs.length; i++) {
+			var str = strs[i];
+			if (str == "") continue;
+			var ts = Date.parse(str);
+			tss.push(ts.toString(10));
+		}
+		timestamp_edit.value = tss.join(" ");
+		
+		if (diff(date_edit, lastDate) > 1) {
+			timestamp_edit.focus();
+		}
+		
+		lastTs = timestamp_edit.value;
+		lastDate = date_edit.value;
+	}
+	
+	function now() {
+		var ts = Date.now();
+		var date = new Date(ts);
+		timestamp_edit.value = ts.toString(10);
+		date_edit.value = date.toISOString();
+		
+		lastTs = timestamp_edit.value;
+		lastDate = date_edit.value;
+	}
+	
+	var TS_CHARS = "0123456789";
+	var DATE_CHARS = "0123456789TZ.-:";
+	function cleanTs(str) {
+		return str;
+		return cleanStr(str, TS_CHARS);
+	}
+	function cleanDate(str) {
+		return str;
+		return cleanStr(str, DATE_CHARS);
+	}
+	function cleanStr(str, set) {
+		var result = "";
+		for (var i = 0; i < str.length; i++) {
+		  c = str.charAt(i);
+		  if (set.indexOf(c) >= 0) {
+			  result = result + c;
+		  } else {
+			  result = result + " ";
+		  }
+		}	
+		return result.toUpperCase();
+	}
+	
+	timestamp_edit.addEventListener('input', ts2date, false);
+	date_edit.addEventListener('input', date2ts, false);
+	
+	function selectAll(target) {
+		target.select();
+	}
+	function diff(str1, str2) {
+		if (str1.length == 0) return 0;
+		var delta = Math.abs(str1.length - str2.length);
+		if (delta < 2 && delta > -2) {
+			delta = 0;
+			for (var i = 0; i < Math.min(str1.length, str2.length); i++) {
+				if (str1.charAt(i) == str2.charAt(i)) continue;
+				if (i > 0 && str1.charAt(i-1) == str2.charAt(i)) continue;
+				if (i > 0 && str1.charAt(i) == str2.charAt(i-1)) continue;
+				delta = delta + 1;
+			}
+		}
+		return delta;
+	}
+</script>
+<script async src="//pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"></script>
+<!-- Calculator Ad -->
+<ins class="adsbygoogle"
+     style="display:block"
+     data-ad-client="ca-pub-6452059788192227"
+     data-ad-slot="5986937087"
+     data-ad-format="auto"></ins>
+<script>
+(adsbygoogle = window.adsbygoogle || []).push({});
+</script>
+</body>
+</html>

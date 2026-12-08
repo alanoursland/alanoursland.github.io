@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>RBF MaxEnt</title>
+    <style>
+        .root {
+            margin: 0px;
+            padding: 0px;
+        }
+        .buttons {
+            position: absolute;
+            top: 0px;
+            height: 400px;
+            left: 450px;
+            width: 150px;
+            border-width: 1px;
+            border-color: black;
+            border-style: solid;
+        }
+        .marker {
+            fill: orange;
+            stroke: black;
+        }
+        .control_point {
+            fill: black;
+            fill-opacity: 0.75;
+            stroke: none;
+            r: 0.75;
+        }
+        .feature_point {
+            fill: orange;
+            stroke: black;
+            stroke-width: 0.5;
+            r: 2.5;
+        }
+        .voronoi_graph {
+            fill: none;
+            stroke: black;
+            stroke-width: 0.5;
+        }
+    </style>
+</head>
+<body class="root">
+    <svg id="display" x="0" y="0" width="400" height="400">
+        <rect x="0%" y="0%" width="100%" height="100%" stroke="black" fill="none" stroke-width="1"/>
+    </svg>
+    <div class="buttons" >
+        <button onclick="reset()" >Reset</button>
+        <button onclick="start()" >Run</button>
+        <button onclick="shake()" >Shake</button>
+        <button onclick="clearPoints()" >Clear Data</button>
+        <button onclick="updateAndLog()" >Step</button>
+        <button onclick="resetFeatures()" >Randomize Features</button>
+    </div>
+    <script src="geom.js"></script>
+    <script>
+        var displayScale = 400;
+        function pagePoint(evt) {
+            return new Point(evt.pageX, evt.pageY);
+        }
+        function displayToData(pt) {
+            return new Point(pt.x/400, pt.y/400);
+        }
+        
+        function dataToDisplay(pt) {
+            return new Point(pt.x*400, pt.y*400);
+        }
+        
+        var svgns = "http://www.w3.org/2000/svg";
+        var classes = [];
+        function ClassificationPoint(pt, marker) {
+            this.pt = pt;
+            this.marker = marker;
+        }
+        
+        function addClassicationPoint(evt) {
+            var marker = document.createElementNS(svgns, "circle");
+            marker.setAttribute("cx", evt.pageX);
+            marker.setAttribute("cy", evt.pageY);
+            marker.setAttribute("r", 5);
+            marker.setAttribute("class", "marker");
+            document.getElementById("display").appendChild(marker);
+            classes.push(new ClassificationPoint(displayToData(pagePoint(evt)), marker));
+        }
+        
+        function removeClassificationPoint(evt) {
+            var pt = displayToData(pagePoint(evt));
+            var min = 1000;
+            var targetIndex = -1;
+            for(var i=0; i < classes.length; i++) {
+                var d = classes[i].pt.distance(pt);
+                if (d < min) {
+                    min = d;
+                    targetIndex = i;
+                }
+            }
+            if (targetIndex >= 0) {
+                var targetClass = classes[targetIndex];
+                document.getElementById("display").removeChild(targetClass.marker);
+                classes.remove(targetClass);
+            }
+        }
+        
+        function mousedownhandler(evt) {
+            //addDataPoints(evt);
+        }
+        function mousemovehandler(evt) {
+            if (evt.which == 1)
+                addDataPoints(evt);
+        }
+        
+        
+        document.getElementById("display").addEventListener("mousedown", mousedownhandler);
+        document.getElementById("display").addEventListener("mousemove", mousemovehandler);
+    </script>
+    <script src="d3.js"></script>
+    <script src="rbf.js"></script>
+    <script src="rbf_display.js"></script>
+    <script>
+        var displayRoot = document.getElementById("display");
+        var controlPoints = [];
+        var featurePoints = [];
+        var vgDiagram = [];
+        var classificationCounts = [];
+
+        function reset() {
+            undisplayList(displayRoot, controlPoints);
+            undisplayList(displayRoot, featurePoints);
+            undisplayList(displayRoot, vgDiagram)
+            
+            controlPoints = sampleDataPointList(1000, 2, Math.random);
+            featurePoints = sampleDataPointList(13, 2, Math.random);
+
+            displayPointList(displayRoot, featurePoints, "feature_point");
+            displayPointList(displayRoot, controlPoints, "control_point");
+
+            vgDiagram = d3.geom.voronoi(featurePoints);
+            displayPolygonList(displayRoot, vgDiagram, "voronoi_graph");
+
+            classificationCounts = arrayInit(featurePoints.length, 0);
+        }
+        
+        function clearPoints() {
+            undisplayList(displayRoot, controlPoints);
+            controlPoints = [];
+        }
+        
+        function resetFeatures() {
+            var n = featurePoints.length;
+            undisplayList(displayRoot, featurePoints);
+            undisplayList(displayRoot, vgDiagram)
+            
+            featurePoints = sampleDataPointList(n, 2, Math.random);
+            displayPointList(displayRoot, featurePoints, "feature_point");
+
+            vgDiagram = d3.geom.voronoi(featurePoints);
+            displayPolygonList(displayRoot, vgDiagram, "voronoi_graph");
+
+            classificationCounts = arrayInit(featurePoints.length, 0);
+        }
+        
+        function addDataPoints(evt) {
+            var x = evt.pageX / 400;
+            var y = evt.pageY / 400;
+            var rng = function() { return (Math.random()-0.5) * (Math.random()-0.5) / 5; };
+            var result = [];
+            for(var i = 0; i < 5; i++) {
+                result.push([rng()+x, rng()+y]);
+            }
+            displayPointList(displayRoot, result, "control_point");
+            controlPoints = controlPoints.concat(result);
+        }
+        
+        function shake() {
+            for (var i = 0; i < featurePoints.length; i++) {
+                arrayAddInPlace(featurePoints[i], [0.1*(Math.random()-0.5), 0.1*(Math.random()-0.5)]);
+            }
+            // update feature display
+            updatePointList(displayRoot, featurePoints);
+
+            undisplayList(displayRoot, vgDiagram);
+            vgDiagram = d3.geom.voronoi(featurePoints);
+            displayPolygonList(displayRoot, vgDiagram, "voronoi_graph");
+        }
+        
+        var correction = [];
+        var membership = [];
+        function update() {
+            var distances = arrayInit(controlPoints.length, null);
+            for (var i = 0; i < distances.length; i++) {
+                distances[i] = ptListDistanceSquares(controlPoints[i], featurePoints);
+            }
+//            console.log("distance", distances);
+
+            membership = arrayInit(distances.length, null);
+            for (var i = 0; i < membership.length; i++) {
+                membership[i] = arrayNormalize(distances[i].map(membershipFunction));
+            }
+            
+            // set the source point
+            for (var i = 0; i < membership.length; i++) {
+                membership[i].pt = controlPoints[i];
+            }
+
+            // find the owner for each point
+            for (var i = 0; i < membership.length; i++) {
+                membership[i].ownerIndex = arrayMaxIndex(membership[i]);
+            }
+            
+            // find the entropy of each point
+            for (var i = 0; i < membership.length; i++) {
+                membership[i].entropy = -arrayEntropy(membership[i]);
+            }
+
+            // sort the membership list by entropy from low to high
+            // low entropy means clear ownership
+            // features move to the center of the first N best features assigned to it
+            // features with higher than average points, move away from their extra points
+            membership.sort(function(a, b) { return a.entropy - b.entropy});
+//            console.log("membership", membership);
+            
+            // count membership as we process the list
+            var targetCount = controlPoints.length / featurePoints.length;
+            classificationCounts = arrayInit(featurePoints.length, 0);
+            
+            // determine correction
+            var learningRate = 0.1;
+            correction = arrayInit2d(featurePoints.length, featurePoints[0].length, 0);
+            for (var i = 0; i < membership.length; i++) {
+                var featureIndex = membership[i].ownerIndex;
+                var errorVector = arrayDifference(featurePoints[featureIndex], membership[i].pt);
+                classificationCounts[featureIndex]++;
+                if (classificationCounts[featureIndex] + 0.5 > targetCount) {
+                    // move away
+                    arrayAddInPlace(correction[featureIndex], arrayScaleInPlace(errorVector, -learningRate));
+                } else {
+                    // move toward
+                    arrayAddInPlace(correction[featureIndex], arrayScaleInPlace(errorVector, learningRate));
+                }
+            }
+            
+            // features that are underrepresented should move towards the additional points that are closest to their area.
+            for (var featureIndex = 0; featureIndex < classificationCounts.length; featureIndex++) {
+                if (classificationCounts[featureIndex] + 0.5 < targetCount) {
+                    // sort by membership scores
+                    membership.sort(function(a, b) { return b[featureIndex] - a[featureIndex] });
+                    var targetAdditional = Math.floor(targetCount - classificationCounts[featureIndex]);
+                    for (var j = 0; j < membership.length && targetAdditional > 0; j++) {
+                        if (membership[j].ownerIndex != featureIndex) {
+                            var errorVector = arrayDifference(featurePoints[featureIndex], membership[j].pt);
+                            arrayAddInPlace(correction[featureIndex], arrayScaleInPlace(errorVector, learningRate));
+                            targetAdditional--;
+                        }
+                    }
+                }
+            }
+            
+            // apply correction
+            for (var i = 0; i < featurePoints.length; i++) {
+                // scale by the number of points
+                arrayAddInPlace(featurePoints[i], arrayScaleInPlace(correction[i], featurePoints.length/controlPoints.length));
+            }
+            
+            // update feature display
+            updatePointList(displayRoot, featurePoints);
+
+            undisplayList(displayRoot, vgDiagram);
+            vgDiagram = d3.geom.voronoi(featurePoints);
+            displayPolygonList(displayRoot, vgDiagram, "voronoi_graph");
+        }
+        
+        function updateAndLog() {
+            update();
+            console.log("classificationCounts", classificationCounts);
+//            console.log("correction", correction);
+//            console.log("membership", membership);            
+        }
+        
+        var intervalId = null;
+        function start() {
+            if (intervalId) {
+                window.clearInterval(intervalId);
+                intervalId = null;
+            } else {
+                intervalId = window.setInterval(update, 20);
+            }
+            console.log(classificationCounts, (controlPoints.length / featurePoints.length));
+        }
+        
+//        document.getElementById("display").addEventListener("mousedown", start);
+    
+        reset();
+    </script>
+</body>
+</html>

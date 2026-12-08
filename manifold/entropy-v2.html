@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>RBF MaxEnt</title>
+    <style>
+        .root {
+            margin: 0px;
+            padding: 0px;
+        }
+        .buttons {
+            position: absolute;
+            top: 0px;
+            height: 400px;
+            left: 450px;
+            width: 150px;
+            border-width: 1px;
+            border-color: black;
+            border-style: solid;
+        }
+        .marker {
+            fill: orange;
+            stroke: black;
+        }
+        .data_point {
+            fill: black;
+            fill-opacity: 0.75;
+            stroke: none;
+            r: 1.25;
+        }
+        .feature_point {
+            fill: orange;
+            stroke: black;
+            stroke-width: 0.5;
+            r: 2.5;
+        }
+        .voronoi_graph {
+            fill: none;
+            stroke: black;
+            stroke-width: 0.5;
+        }
+    </style>
+</head>
+<body class="root">
+    <svg id="display" x="0" y="0" width="400" height="400">
+        <rect x="0%" y="0%" width="100%" height="100%" stroke="black" fill="none" stroke-width="1"/>
+    </svg>
+    <div class="buttons" >
+        <button onclick="reset()" >Reset All</button>
+        <button onclick="start()" >Run</button>
+        <button onclick="updateAndLog()" >Step</button>
+        <button onclick="resetFeatures()" >Randomize All Features</button>
+        <button onclick="shake()" >ShakeFeatures</button>
+        <button onclick="setToolAddFeature()" >Add Feature</button>
+        <button onclick="setToolRemoveFeature()" >Remove Feature</button>
+        <button onclick="clearPoints()" >Remove All Data</button>
+        <button onclick="add100Data()" >Add 100 Data</button>
+        <button onclick="setToolDrawData()" >Draw Data</button>
+        <button onclick="sampleHalfData()" >Sample Half Data</button>
+    </div>
+    <script src="geom.js"></script>
+    <script>
+        var displayScale = 400;
+        function pagePoint(evt) {
+            return new Point(evt.pageX, evt.pageY);
+        }
+        function displayToData(pt) {
+            return new Point(pt.x/400, pt.y/400);
+        }
+        
+        function dataToDisplay(pt) {
+            return new Point(pt.x*400, pt.y*400);
+        }
+        
+        var svgns = "http://www.w3.org/2000/svg";
+        var classes = [];
+        function ClassificationPoint(pt, marker) {
+            this.pt = pt;
+            this.marker = marker;
+        }
+        
+        function addClassicationPoint(evt) {
+            var marker = document.createElementNS(svgns, "circle");
+            marker.setAttribute("cx", evt.pageX);
+            marker.setAttribute("cy", evt.pageY);
+            marker.setAttribute("r", 5);
+            marker.setAttribute("class", "marker");
+            document.getElementById("display").appendChild(marker);
+            classes.push(new ClassificationPoint(displayToData(pagePoint(evt)), marker));
+        }
+        
+        function removeClassificationPoint(evt) {
+            var pt = displayToData(pagePoint(evt));
+            var min = 1000;
+            var targetIndex = -1;
+            for(var i=0; i < classes.length; i++) {
+                var d = classes[i].pt.distance(pt);
+                if (d < min) {
+                    min = d;
+                    targetIndex = i;
+                }
+            }
+            if (targetIndex >= 0) {
+                var targetClass = classes[targetIndex];
+                document.getElementById("display").removeChild(targetClass.marker);
+                classes.remove(targetClass);
+            }
+        }
+        
+        function setToolRemoveFeature() {currentTool = REMOVE_FEATURE;}
+        function setToolAddFeature() {currentTool = ADD_FEATURE;}
+        function setToolDrawData() {currentTool = DRAW_DATA;}
+        
+        var NIL_TOOL = 0;
+        var REMOVE_FEATURE = 1;
+        var ADD_FEATURE = 2;
+        var DRAW_DATA = 3;
+        
+        var currentTool = NIL_TOOL;
+        
+        function mousedownhandler(evt) {
+            switch(currentTool) {
+                case REMOVE_FEATURE: {
+                    removeFeature(evt.pageX/displayScale, evt.pageY/displayScale);
+                    break;
+                }
+                case ADD_FEATURE: {
+                    addFeature(evt.pageX/displayScale, evt.pageY/displayScale);
+                    break;
+                }
+                case DRAW_DATA: {
+                    addDataPoints(evt.pageX/displayScale, evt.pageY/displayScale);
+                    break;
+                }
+                default: break;
+            }
+            //addDataPoints(evt);
+        }
+        function mousemovehandler(evt) {
+            switch(currentTool) {
+                case DRAW_DATA: {
+                    if (evt.which == 1) {
+                        addDataPoints(evt.pageX/displayScale, evt.pageY/displayScale);
+                    }
+                    break;
+                }
+                default: break;
+            }
+        }
+        
+        
+        document.getElementById("display").addEventListener("mousedown", mousedownhandler);
+        document.getElementById("display").addEventListener("mousemove", mousemovehandler);
+    </script>
+    <script src="d3.js"></script>
+    <script src="rbf.js"></script>
+    <script src="rbf_display.js"></script>
+    <script>
+        var displayRoot = document.getElementById("display");
+        var dataPoints = [];
+        var featurePoints = [];
+        var vgDiagram = [];
+        var classificationCounts = [];
+
+        function reset() {
+            undisplayList(displayRoot, dataPoints);
+            undisplayList(displayRoot, featurePoints);
+            undisplayList(displayRoot, vgDiagram)
+            
+            dataPoints = sampleDataPointList(1000, 2, Math.random);
+            featurePoints = sampleDataPointList(10, 2, Math.random);
+
+            displayPointList(displayRoot, featurePoints, "feature_point");
+            displayPointList(displayRoot, dataPoints, "data_point");
+
+            vgDiagram = d3.geom.voronoi(featurePoints);
+            displayPolygonList(displayRoot, vgDiagram, "voronoi_graph");
+
+            classificationCounts = arrayInit(featurePoints.length, 0);
+        }
+        
+        function clearPoints() {
+            undisplayList(displayRoot, dataPoints);
+            dataPoints = [];
+        }
+        
+        function add100Data() {
+            var newData = sampleDataPointList(100, 2, Math.random);
+            displayPointList(displayRoot, newData, "data_point");
+            Array.prototype.push.apply(dataPoints, newData)
+        }
+        
+        function resetFeatures() {
+            var n = featurePoints.length;
+            undisplayList(displayRoot, featurePoints);
+            undisplayList(displayRoot, vgDiagram)
+            
+            featurePoints = sampleDataPointList(n, 2, Math.random);
+            displayPointList(displayRoot, featurePoints, "feature_point");
+
+            vgDiagram = d3.geom.voronoi(featurePoints);
+            displayPolygonList(displayRoot, vgDiagram, "voronoi_graph");
+
+            classificationCounts = arrayInit(featurePoints.length, 0);
+        }
+        
+        function addDataPoints(x, y) {
+            var rng = function() { return (Math.random()-0.5) * (Math.random()-0.5) / 5; };
+            var result = [];
+            for(var i = 0; i < 5; i++) {
+                result.push([rng()+x, rng()+y]);
+            }
+            displayPointList(displayRoot, result, "data_point");
+            dataPoints = dataPoints.concat(result);
+        }
+        
+        function shake() {
+            for (var i = 0; i < featurePoints.length; i++) {
+                arrayAddInPlace(featurePoints[i], [0.1*(Math.random()-0.5), 0.1*(Math.random()-0.5)]);
+            }
+            // update feature display
+            updatePointList(displayRoot, featurePoints);
+
+            undisplayList(displayRoot, vgDiagram);
+            vgDiagram = d3.geom.voronoi(featurePoints);
+            displayPolygonList(displayRoot, vgDiagram, "voronoi_graph");
+        }
+        
+        var correction = [];
+        var membership = [];
+        function update() {
+            var distances = arrayInit(dataPoints.length, null);
+            for (var i = 0; i < distances.length; i++) {
+                distances[i] = ptListDistanceSquares(dataPoints[i], featurePoints);
+            }
+//            console.log("distance", distances);
+
+            membership = arrayInit(distances.length, null);
+            for (var i = 0; i < membership.length; i++) {
+                membership[i] = arrayNormalize(distances[i].map(membershipFunction));
+            }
+            
+            // set the source point
+            for (var i = 0; i < membership.length; i++) {
+                membership[i].pt = dataPoints[i];
+            }
+
+            // order the ownership preference for each point
+            for (var i = 0; i < membership.length; i++) {
+                membership[i].ownerOrder = arraySortedIndexes(membership[i]);
+            }
+            
+            // find the entropy of each point
+            for (var i = 0; i < membership.length; i++) {
+                membership[i].entropy = -arrayEntropy(membership[i]);
+            }
+
+            // sort the membership list by entropy from low to high
+            // low entropy means clear ownership
+            // features move to the center of the first N best features assigned to it
+            // features with higher than average points, move away from their extra points
+            membership.sort(function(a, b) { return a.entropy - b.entropy});
+//            console.log("membership", membership);
+            
+            // count membership as we process the list
+            var targetCount = dataPoints.length / featurePoints.length;
+            classificationCounts = arrayInit(featurePoints.length, 0);
+            var dynamicClassificationCounts = arrayInit(featurePoints.length, 0);
+            
+            // determine correction
+            var minEntropyRate = 0.1;
+            var maxEntropyRate = 0.1;
+            correction = arrayInit2d(featurePoints.length, featurePoints[0].length, 0);
+            for (var i = 0; i < membership.length; i++) {
+                classificationCounts[membership[i].ownerOrder[0]]++;
+                for (var j = 0; j < featurePoints.length; j++) {
+                    var featureIndex = membership[i].ownerOrder[j];
+                    var errorVector = arrayDifference(featurePoints[featureIndex], membership[i].pt);
+                    if (dynamicClassificationCounts[featureIndex] >= targetCount) {
+                        // move away - maximize entropy of features
+                        // only move away the actual owning feature
+                        if (j == 0) {
+                            arrayAddInPlace(correction[featureIndex], arrayScaleInPlace(errorVector, -maxEntropyRate));
+                        }
+                        // process the next ownership candidate
+                    } else {
+                        // move toward - minimize entropy of members
+                        arrayAddInPlace(correction[featureIndex], arrayScaleInPlace(errorVector, minEntropyRate));
+                        dynamicClassificationCounts[featureIndex]++;
+                        break;
+                    }
+                }
+            }
+            
+            // apply correction
+            for (var i = 0; i < featurePoints.length; i++) {
+                // scale by the number of points
+                arrayAddInPlace(featurePoints[i], arrayScaleInPlace(correction[i], featurePoints.length/dataPoints.length));
+            }
+            
+            // update feature display
+            updatePointList(displayRoot, featurePoints);
+
+            undisplayList(displayRoot, vgDiagram);
+            vgDiagram = d3.geom.voronoi(featurePoints);
+            displayPolygonList(displayRoot, vgDiagram, "voronoi_graph");
+        }
+        
+        function updateAndLog() {
+            update();
+            console.log("classificationCounts", classificationCounts);
+//            console.log("correction", correction);
+//            console.log("membership", membership);            
+        }
+        
+        function removeFeature(x, y) {
+            undisplayList(displayRoot, vgDiagram);
+            
+            var d = ptListDistanceSquares([x, y], featurePoints);
+            var index = arrayMinIndex(d);
+            
+            undisplayItem(displayRoot, featurePoints[index]);
+
+            featurePoints.splice(index, 1);
+            
+            vgDiagram = d3.geom.voronoi(featurePoints);
+            displayPolygonList(displayRoot, vgDiagram, "voronoi_graph");
+        }
+        
+        function addFeature(x, y) {
+            undisplayList(displayRoot, vgDiagram);
+            
+            var item = [x, y];
+            featurePoints.push(item);
+            
+            displayPointList(displayRoot, [item], "feature_point");
+            
+            vgDiagram = d3.geom.voronoi(featurePoints);
+            displayPolygonList(displayRoot, vgDiagram, "voronoi_graph");
+        }
+        
+        function sampleHalfData() {
+            undisplayList(displayRoot, dataPoints);
+            
+            var sampleSet = arrayInit(dataPoints.length, false);
+            var sampleCount = 0;
+            while (sampleCount < dataPoints.length / 2) {
+                var i = getRandomInt(0, sampleSet.length);
+                if (!sampleSet[i]) {
+                    sampleSet[i] = true;
+                    sampleCount++;
+                }
+            }
+            var newControlPoints = [];
+            for (var i = 0; i < dataPoints.length; i++) {
+                if (sampleSet[i]) {
+                    newControlPoints.push(dataPoints[i]);
+                }
+            }
+            dataPoints = newControlPoints;
+            
+            displayPointList(displayRoot, dataPoints, "data_point");
+        }
+
+        function getRandomInt(min, max) {
+            return Math.floor(Math.random() * (max - min)) + min;
+        }
+        
+        var intervalId = null;
+        function start() {
+            if (intervalId) {
+                window.clearInterval(intervalId);
+                intervalId = null;
+            } else {
+                intervalId = window.setInterval(update, 20);
+            }
+            console.log(classificationCounts, (dataPoints.length / featurePoints.length));
+        }
+        
+//        document.getElementById("display").addEventListener("mousedown", start);
+    
+        reset();
+    </script>
+</body>
+</html>

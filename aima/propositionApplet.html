@@ -1,0 +1,319 @@
+<HTML>
+<HEAD>
+<TITLE>Propositional Logic Applet</TITLE>
+</HEAD>
+<script type="text/javascript"><!--
+google_ad_client = "pub-6452059788192227";
+google_ad_width = 728;
+google_ad_height = 90;
+google_ad_format = "728x90_as";
+google_ad_type = "text";
+google_ad_channel ="8440106669";
+google_color_border = "2D5893";
+google_color_bg = "99AACC";
+google_color_link = "000000";
+google_color_url = "000099";
+google_color_text = "003366";
+//--></script>
+<script type="text/javascript"
+  src="http://pagead2.googlesyndication.com/pagead/show_ads.js">
+</script>
+
+
+<H1>Propositional Logic Applet</H1>
+<P>
+<HR>
+<a href="/">Back</a><BR>
+<APPLET CODE="TruthTableApplet" CODEBASE="." ARCHIVE="aima.jar" WIDTH=600 HEIGHT=400>
+</APPLET><BR>
+<H1>Notes on Propositional Logic</H1>
+<P>
+A proposition is a statement that can be true or false.
+Propositional logic uses true statements to form or prove other true statements.
+<P>
+There are two parts to propositional logic:
+<UL>
+	Representation (syntax): How to represent a proposition.<BR>
+	Reasoning (algorithm): How to create or prove new propositions.<BR>
+</UL>
+<P>
+<H2>Representation:</H2>
+<UL>
+	A proposition is defined as:
+	<OL>
+		<LI>A propositional symbol: p (propositions will always be lowercase)
+		<LI>The negation of a proposition: !p (traditionally a '¬' symbol)
+		<LI>The disjunction of two propositions: p+q (traditionally a 'v' symbol)
+		<LI>The conjunction of two propositions: p*q (traditionally a '^' symbol)
+		<LI>An implication: p=>q
+		<LI>A logical equivalence: p<=>q
+		<LI>An ordering operation: (p)
+		<LI>T (true)
+		<LI>F (false)
+    </OL>	
+    <P>
+	The order of operations is !, *, +, =>, <=>
+<P>
+	This definition can be decribed by the following unambiguous BNF grammar:<BR>
+	<UL>
+	    Sentence			-> EquivalenceSentence<BR>
+	    EquivalenceSentence -> ImplicationSentence <=> EquivalenceSentence | ImplicationSentence<BR>
+	    ImplicationSentence -> ConjunctiveSentence => ImplicationSentence | ConjunctiveSentence<BR>
+	    ConjunctiveSentence -> DisjunctiveSentence + ConjunctiveSentence | DisjunctiveSentence<BR>
+	    DisjunctiveSentence	-> NegateSentence * DisjunctiveSentence | NegateSentence<BR>
+	    NegateSentence		-> !NegateSentence | GroupingSentence<BR>
+	    GroupingSentence	-> (Sentence) | AtomicSentence<BR>
+	    AtomicSentence	    ->	T | F | p | q | r | ...<BR>
+	</UL>
+<P>
+	The value of a proposition can be found by making a truth table from its components.
+	<P>
+	Example: (p*q)+r
+    <PRE>	
+		p	q	r	p*q	(p*q)+r
+		0	0	0	0	0
+		0	0	1	0	1
+		0	1	0	0	0
+		0	1	1	0	1
+		1	0	0	0	0
+		1	0	1	0	1
+		1	1	0	1	1
+		1	1	1	1	1
+</PRE>
+<P>
+<H3>Properties of Propositional Operators:</H3>
+<PRE>
+	+ and * are communitive:
+		p+q <==> p+p
+		p*q <==> q*p
+	+ and * are associative:
+		(p+q)+r <==> p+(q+r)
+		(p*q)*r <==> p*(q*r)
+	+ is distributable over *:
+		p+(q*r) <==> (p+q)*(p+r)
+	* is distributable over +:
+		p*(q+r) <==> (p*q)+(p*r)
+	DeMorgan's Theorem:
+		!(p+q) <==> !p * !q
+		!(p*q) <==> !p + !q
+	Complementation:
+		!(!p) <==> p
+</PRE>
+<P>
+	<H3>Symantics and Definitions:</H3>
+	<UL>
+	<DL>
+		<DT><B>Interpretation</B>
+			<DT>An interpretation can be described as one line of the truth table. <BR>
+			An interpretation can also be described as a mapping named 'G' that<BR>
+			takes a set of propositions named 'P' and returns T or F.<BR>
+			Example: (p*q)+r is true for interpretation G(pqr)=011<P>
+		<DT><B>Valid</B>
+			<DT>A proposition is valid if it is true for any interpretation G.<BR>
+			Example: p+!p is Valid (p or not p)<P>
+		<DT><B>Satisfiable</B>
+			<DT>A proposition is satisfiable it is true for at least one interpretation G.<BR>
+			Example: p is satisfiable since p is true for G(p)=1<P>
+		<DT><B>Unsatisfiable</B>
+			<DT>A proposition is unsatisfiable if is false for all interpretations.<BR>
+			Example: p*!p is false for G(p)=0 and G(p)=1.<P>
+		<DT><B>Literal</B>
+			<DT>A propositional symbol or its negation. Expressed as L<BR>
+			Examples: p, !p<P>
+		<DT><B>Clause</B>
+			<DT>A disjunction of literals. Expressed as C<BR>
+			Example: p + !p + q, L1 + L2 + L3<P>
+		<DT><B>Conjunctive Normal Form (CNF)</B>
+			<DT>A conjunction of clauses. This is the basis of a rule set or knowledge base.<BR>
+			Example: (p+q+r)*(!p+q+r), C1*C2*C3<P>
+    </DL>
+    </UL>
+<P>
+	<H3>Mathematical Notation</H3>
+<PRE>
+    G:P => {T,F}
+	    Interpretation G takes a set of propositions P and returns an element T or F.
+    G |= P
+	    P is true for interpretation G. 
+	    '|=' is a single symbol known as a double turnstyle.
+    G != P
+	    P is not true for interpretation G.
+</PRE>
+</UL>
+<P>
+<H2>Reasoning:</H2>
+<UL>
+	<H3>Theorem:</H3>
+	<UL>
+		p is valid iff !p is unsatisfiable.<BR>
+		If there exists no interpretation for which !p is true, the p must be true for all interpretations.<BR>
+    </UL>
+<P>
+	This theorem is the basis of reasoning in propositional logic.
+<P>
+	<H3>Rules of Inference:</H3>
+	<UL>
+		A way to derived new propositions or simplify existing ones.
+	<P>
+		Modus Ponens
+		<PRE>
+	If p=>q is true and p is true, then q must be true.
+		
+		p=>q		!p+q
+		p			 p
+	---			---
+		q			 q
+
+	If a drunk person swerves while driving and the person is drunk, then the car is swerving.
+		</PRE>
+
+		Modus Tolens
+		<PRE>
+	If p=>q is true and q is false, then p must be false.
+
+		p=>q		!p+q
+	!q			!q
+	---			---
+	!p			!p
+
+	If a drunk person swerves while driving and the car is not swerving, then the person is not drunk.
+		</PRE>
+
+		And-Elimination
+		<PRE>
+	If p*q is true, the p is true and q is true
+			
+	p*q
+	---
+	 p
+		</PRE>
+
+		Or-Introduction
+		<PRE>
+	If p is true, then p+q is true.
+
+	 p
+	---
+	p+q
+		</PRE>
+
+		Double-Negation Elimination
+		<PRE>
+	The negative of a negative is a positive.
+
+	!!p
+	---
+	 p
+		</PRE>
+
+		Resolution
+		<PRE>
+	Because b and !b cannot both be true, one of the other literals in
+	a disjunction must be true. 
+
+	a+b * !b+c		!a=>b * b=>c
+	----------		-------------
+	   a+c			     a=>c
+
+	Resolution is the most powerful of the rules of inference since it allows
+	us to create new clauses from what we know.
+		</PRE>
+    </UL>
+<P>
+		This is all we have to reason. Other forms are considered bad logic:
+		<UL>
+			If p=>q is true and q is true, it does not necessarily mean that p is true.<BR>
+			((p=>q)*q) => p is not a Valid statement (although it is satisfiable)<BR>
+            <P>
+			If a drunk person swerves while driving and the car is swerving, then the person may or may not be drunk.
+		</UL>
+<P>
+	<H3>More on Resolution</H3>
+	<UL>
+		The process of deriving new valid clauses from a CNF is called resolution.
+        <P>
+		Any two clauses in a valid CNF with one set of complementing literals can be 
+		disjoined together to create a new clause. 
+		<P>
+		Within the new clause duplicate literals can combined to simplify it. 
+        <P>
+		Example: C1*C2 <==> T
+		<PRE>
+			C1: !a+b+c+d
+			C2: a+b+c+e
+			--------------------
+			C3: b+b+c+c+d+e (by resolution)
+			C3: b+c+d+e
+
+			Thus C1*C2*C3 <==> T
+        </PRE>
+		Note that resolving two clauses with more than one set of complementing literels is not useful.
+        <P>
+		Example: C1*C2 <==> T, 
+		<PRE>
+			C1: a+b
+			C2: !a+!b
+			-------------------
+			C3: a+!a
+			C4: b+!b
+        </PRE>
+		Since (a+!a) is T regardless of the state of a, the CNF becomes C1*C2*T*T. Conjunction of T with
+		a true statement does not add anything to the statement.
+    </UL>		
+    <P>
+	<H3>Proving Propositions using Resolution:</H3>
+    <UL>	
+			Recall that if a statement is unsatisfiable, then its negation must be valid.
+            <P>
+			If the clauses in a CNF can be resolved to an empty set {}, then the CNF is
+			unsatisfiable.
+            <P>
+			Example: K:C1*C2
+			<PRE>
+				C1: b
+				C2: !b
+				----------------
+				C3: {}
+			</PRE>
+			<P>
+			An empty set is implicitly defined as false. Any statement P, made up of the disjunctions
+			p1+p2+...+pn, can also be represented as P+F. The disjunction of F does not change the
+			truth of P. If we resolve P+F and !P+F, we get F. Conjuncting F with the original statement
+			C1*C2*F, shows that the statement is always false. This means that 
+			the negation of that statement is always true.
+			<P>
+			If a clause (C) is conjoined with a valid CNF (K) and the resulting CNF (K*C) 
+			is unsatisfiable, then C must be unsatisfiable and thus its inverse (!C) must
+			be valid.
+            <P>
+			Proof: Given that K*!C is unsatisfiable.
+			<PRE>
+				!(K*!C)		valid by definition
+				!K+!!C		by DeMorgan
+				!K+C		by double negation
+				K=>C		If K is true then C is true.
+			</PRE>
+			<P>
+			Given any rule base K, and a negated conclusion !C we can prove that K implies
+			C if and only if K and !C implies an empty statement {}.
+				R=>C iff R*!C=>{}
+            <P>
+			Example: K:C1*C2*C3 C:r
+			<PRE>
+				C1: p
+				C2: p=>q
+				C3: q=>r
+				C4: !r
+				----------------
+				C5: !p+q    (C2)
+				C6: !q+r    (C3)
+				C7: !p+r    (C5,C6)
+				C8: r       (C1,C7)
+				C9: F,{}    (C4,C8)       
+			</PRE>
+			Since !C results in a contradiction, C must always be true.
+    </UL>
+<a href="/">Back</a>
+</BODY>
+</HTML>
+

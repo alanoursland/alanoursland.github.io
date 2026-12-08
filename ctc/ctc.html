@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html>
+<body>
+
+    <P>
+        <a href="tel:844-387-6962">Direct Link</a>
+    </P>
+    
+    <P>
+        <button onClick='window.top.location.href = "tel:844-387-6962"'>window.top.location.href</button>
+    </P>
+    
+    <P>
+        <button onClick='window.top.location = "tel:844-387-6962"'>window.top.location</button>
+    </P>
+    
+    <P>
+        <button onClick='doTimer()'>time</button>
+    </P>
+    
+<script>
+    function doCall() {
+        window.top.location = "tel:844-387-6962";
+    }
+    function doTimer() {
+        window.setTimeout(doCall, 1000);
+    }
+</script>
+</body>
+</html>

@@ -1,0 +1,77 @@
+<HTML> 
+<HEAD> 
+<TITLE>Java FastSLAM</TITLE> 
+</HEAD> 
+
+<script type="text/javascript"><!--
+google_ad_client = "pub-6452059788192227";
+google_ad_width = 728;
+google_ad_height = 90;
+google_ad_format = "728x90_as";
+google_ad_type = "text";
+google_ad_channel ="8440106669";
+google_color_border = "2D5893";
+google_color_bg = "99AACC";
+google_color_link = "000000";
+google_color_url = "000099";
+google_color_text = "003366";
+//--></script>
+<script type="text/javascript"
+  src="http://pagead2.googlesyndication.com/pagead/show_ads.js">
+</script>
+
+<H1>Java FastSLAM</H1> 
+
+This is a Java implementation of part of 
+<a href="http://robots.stanford.edu/index.html">Sebastian Thrun's</a> group's FastSLAM algorithm. 
+SLAM stands for Simultaneous Localization And Mapping. It is a technique where a robot:
+<ol>
+<li>Uses sensor readings to build a map of its surroundings.
+<li>Matches new sensor readings to the old map to determine its location.
+<li>Uses the determined location to know where new sensor values should be added to the map.
+</ol>
+<P>
+The implementation is based on the following papers:
+<ul>
+<li><a href="http://robots.stanford.edu/papers/Montemerlo03a.html">FastSLAM 2.0: An improved particle filtering algorithm for simultaneous localization and mapping that provably converges</a>
+<li><a href="http://robots.stanford.edu/papers/Thrun03g.html">FastSLAM: An Efficient Solution to the Simultaneous Localization And Mapping Problem with Unknown Data Association</a>
+<li><a href="http://www.cs.unc.edu/~welch/kalman/kalmanIntro.html">An Introduction to the Kalman Filter</a>
+<li><a href="http://www.cs.unc.edu/~welch/kalman/maybeck.html">Kalman Filtering book by Peter Maybeck</a>
+</ul>
+I was stuck on this implementation for months. I kept tweaking the code but did not get it to work until Dieter Fox 
+visited our department. He helped me tune the Kalman filters and presto everything worked. It turns out that the 
+observation models should have a very large error. This allows the observations to match landmarks that are relatively 
+far away. Since all of the particles match at some level you get a nice distribution from which to sample and the particle
+filter does not converge to a badly incorrect answer easily. But from a sensor standpoint you are saying, "I see a tree five feet away, but I think it could be as far away as 50 feet." I don't think I would have ever tried those values without his help. So, thank you again Dieter if you happen to read this.
+<P>
+The demo below is from a simulated run. I have also run this on the Victoria Park data set. That data set is large and 
+I do not want to put it on my bandwidth limited site. If you want the VP data formatted for this program, please email me.
+In the applet below, blue circles are landmarks that the robot is currently seeing. Orange circles are landmarks that the robot
+has placed in its map. The display jitters a lot because it only displays the best particle at the time. Different paths
+take turns being the best particle so what you are seeing is different best theories about where the robot is and where it has been.
+You can pause the program and cycle through all of the current views if you wish.
+<HR>
+This applet requires Java 1.5. I haven't tested this applet code on all systems. Please let me know if you cannot get it to working by messaging alan at this domain.<br>
+<object classid="clsid:CAFEEFAC-0015-0000-0000-ABCDEFFEDCBA"
+        width="700" height="500"
+        archive="java-fastslam.jar">
+  <param name="code" value="FastSLAMApplet">
+  <param name="archive" value="java-fastslam.jar">
+  <comment>
+    <embed code="FastSLAMApplet" type="application/x-java-applet;jpi-version=1.5.0"
+           width="700" height="500"
+           archive="java-fastslam.jar">
+      <noembed>
+        No Java Support.
+      </noembed>
+    </embed>
+  </comment>
+</object>
+<HR>
+<a href="java-fastslam-src.tar.gz">Source Code</a><br>
+This project requires <a href="/projects/oursland-util/">Oursland Utility Classes</a>.
+<HR>
+<a href="/">Root</a>
+</BODY>
+</HTML>
+

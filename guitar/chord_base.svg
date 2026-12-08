@@ -1,0 +1,160 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="100%" viewBox="0 0 150 300">
+    <style>
+        .basic {stroke: black;}
+        .fret {stroke: black; stroke-width:1px; }
+        .s1 {stroke: black; stroke-width:1.0px; }
+        .s2 {stroke: black; stroke-width:1.2px; }
+        .s3 {stroke: black; stroke-width:1.4px; }
+        .s4 {stroke: black; stroke-width:1.6px; }
+        .s5 {stroke: black; stroke-width:1.8px; }
+        .s6 {stroke: black; stroke-width:2.0px; }
+    </style>
+    <g id='neck' transform="translate(20,20)" />
+    <g id='string-labels' transform="translate(20,5)" />
+    <g id='string-notes' transform="translate(20,10)" />
+    <g id='fret-labels' transform="translate(10,20)" />
+    <g id='fingers' transform="translate(20,20)" />
+    <text id='chord-label' x="50px" text-anchor="middle" transform="translate(20,190)" font-family="arial" font-size="10px"></text>
+<!--
+    <text id='chord-label' x="50px" text-anchor="middle" transform="translate(20,205)" font-family="arial" font-size="10px">E Standard Tuning</text>
+    <text id='chord-label' x="50px" text-anchor="middle" transform="translate(20,220)" font-family="arial" font-size="10px">A Major Scale</text>
+-->
+    <g id='chord-select' transform='translate(20, 200)'>
+        <g onmousedown="inputHandler('e'); evt.preventDefault();" cursor="pointer" style="user-select: none;">
+            <circle cx='10' cy='10' r='10' fill='white' stroke='black'/>
+            <text x='10' y='10' text-anchor="middle" alignment-baseline="central" font-size="15">E</text>
+        </g>
+        <g onmousedown="inputHandler('f'); evt.preventDefault();" cursor="pointer">
+            <circle cx='35' cy='10' r='10' fill='white' stroke='black' onmousedown="inputHandler('f')"/>
+            <text x='35' y='10' text-anchor="middle" alignment-baseline="central" font-size="15">F</text>
+        </g>
+        <g onmousedown="inputHandler('g'); evt.preventDefault();" cursor="pointer">
+            <circle cx='60' cy='10' r='10' fill='white' stroke='black' onmousedown="inputHandler('g')"/>
+            <text x='60' y='10' text-anchor="middle" alignment-baseline="central" font-size="15">G</text>
+        </g>
+        <g onmousedown="inputHandler('a'); evt.preventDefault();" cursor="pointer">
+            <circle cx='85' cy='10' r='10' fill='white' stroke='black' onmousedown="inputHandler('a')"/>
+            <text x='85' y='10' text-anchor="middle" alignment-baseline="central" font-size="15">A</text>
+        </g>
+
+        <g onmousedown="inputHandler('b'); evt.preventDefault();" cursor="pointer">
+            <circle cx='22.5' cy='31.6' r='10' fill='white' stroke='black' onmousedown="inputHandler('b')"/>
+            <text x='22.5' y='31.6' text-anchor="middle" alignment-baseline="central" font-size="15">B</text>
+        </g>
+        <g onmousedown="inputHandler('c'); evt.preventDefault();" cursor="pointer">
+            <circle cx='47.5' cy='31.6' r='10' fill='white' stroke='black' onmousedown="inputHandler('c')"/>
+            <text x='47.5' y='31.6' text-anchor="middle" alignment-baseline="central" font-size="15">C</text>
+        </g>
+        <g onmousedown="inputHandler('d'); evt.preventDefault();" cursor="pointer">
+            <circle cx='72.5' cy='31.6' r='10' fill='white' stroke='black' onmousedown="inputHandler('d')"/>
+            <text x='72.5' y='31.6' text-anchor="middle" alignment-baseline="central" font-size="15">D</text>
+        </g>
+
+        <g onmousedown="inputHandler('m'); evt.preventDefault();" cursor="pointer">
+            <circle cx='35' cy='53.2' r='10' fill='white' stroke='black' onmousedown="inputHandler('m')"/>
+            <text x='35' y='53.2' text-anchor="middle" alignment-baseline="central" font-size="15">m</text>
+        </g>
+        <g onmousedown="inputHandler('7'); evt.preventDefault();" cursor="pointer">
+            <circle cx='60' cy='53.2' r='10' fill='white' stroke='black' onmousedown="inputHandler('7')"/>
+            <text x='60' y='53.2' text-anchor="middle" alignment-baseline="central" font-size="15">7</text>
+        </g>
+    </g>
+    <script xlink:href="guitar_chords.js"></script>
+    <script>
+        function setChordLabel(label) {
+            document.getElementById('chord-label').innerHTML = label;
+        }
+        
+        appendChildren(
+            document.getElementById('neck'),
+            [createNut(),
+             createFret(1),
+             createFret(2),
+             createFret(3),
+             createFret(4),
+             createFret(5),
+             createString(1),
+             createString(2),
+             createString(3),
+             createString(4),
+             createString(5),
+             createString(6),
+            ]);
+        appendChildren(
+            document.getElementById('string-labels'),
+            [createStringLabel(1, '1'),
+             createStringLabel(2, '2'),
+             createStringLabel(3, '3'),
+             createStringLabel(4, '4'),
+             createStringLabel(5, '5'),
+             createStringLabel(6, '6'),
+            ]);
+        appendChildren(
+            document.getElementById('string-notes'),
+            [createStringLabel(1, 'E'),
+             createStringLabel(2, 'G'),
+             createStringLabel(3, 'B'),
+             createStringLabel(4, 'D'),
+             createStringLabel(5, 'A'),
+             createStringLabel(6, 'E'),
+            ]);
+        appendChildren(
+            document.getElementById('fret-labels'),
+            [createFretLabel(1),
+             createFretLabel(2),
+             createFretLabel(3),
+             createFretLabel(4),
+             createFretLabel(5),
+            ]);
+
+        appendChildren(
+            document.getElementById('fingers'),
+            [closeString(1),
+             closeString(2),
+             closeString(3),
+             closeString(4),
+             closeString(5),
+             closeString(6),
+            ]);
+
+        var keyHistory = "";
+        function keyHandler(event) {
+            inputHandler(String.fromCharCode(event.keyCode));
+        }
+        function inputHandler(charInput) {
+            keyHistory += charInput.toLowerCase();
+            var len = keyHistory.length;
+            if (len > 15) {
+                keyHistory = keyHistory.substring(len-10, len);
+            }
+            var fingers = document.getElementById('fingers');
+            var chordList = [
+                ["r", chord_rest, ""],
+                ["a", chord_A, "A"],
+                ["c", chord_C, "C"],
+                ["d", chord_D, "D"],
+                ["e", chord_E, "E"],
+                ["f", chord_F, "F"],
+                ["g", chord_G, "G"],
+                ["am", chord_Am, "Am"],
+                ["dm", chord_Dm, "Dm"],
+                ["em", chord_Em, "Em"],
+                ["a7", chord_A7, "A7"],
+                ["d7", chord_D7, "D7"],
+                ["e7", chord_E7, "E7"],
+                ["g7", chord_G7, "G7"],
+            ];
+            for(var i in chordList) {
+                var chord = chordList[i];
+                if (keyHistory.endsWith(chord[0])) {
+                    fingers.innerHTML = "";
+                    fingers.appendChild(chord[1]());
+                    setChordLabel(chord[2]);
+                }
+            }
+        }
+        document.addEventListener('keypress', keyHandler);
+        
+    </script>
+</svg>
+

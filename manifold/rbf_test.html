@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html>
+<body>
+  <style>
+    .display_root {
+      fill: white;
+    }
+    .control_point {
+      fill: black;
+      fill-opacity: 0.75;
+      stroke: none;
+      r: 0.75;
+    }
+    .feature_point {
+      fill: orange;
+      stroke: black;
+      stroke-width: 0.5;
+      r: 2.5;
+    }
+    .voronoi_graph {
+      fill: none;
+      stroke: black;
+      stroke-width: 0.5;
+    }
+  </style>
+  <svg id="display_root" class="display_root" x="0" y="0" width="400" height="400">
+  </svg>
+  <script src="../../../../third_party/javascript/d3/d3.js"></script>
+  <script src="rbf.js"></script>
+  <script src="rbf_test.js"></script>
+  <script>
+    function addPoints(dataPointList, styleName, parent) {
+      for (var i = 0; i < dataPointList.list_.length; i++) {
+        var dataPoint = dataPointList.list_[i];
+        var displayPoint = document.createElementNS(svgns, "circle");
+        displayPoint.setAttribute("class", styleName);
+        displayPoint.setAttribute("cx", 400*dataPoint.data_[0]);
+        displayPoint.setAttribute("cy", 400*dataPoint.data_[1]);
+        parent.appendChild(displayPoint);
+      }
+    }
+    function rbfKernal(distance) {
+      return Math.exp(-distance*distance);
+    }
+    function normalizeVector(v) {
+      var sum = 0;
+      for(var i = 0; i < v.length; i++) {
+        sum += v[i];
+      }
+      for(var i = 0; i < v.length; i++) {
+        v[i] = v[i] / sum;
+      }
+    }
+
+    var svgns = "http://www.w3.org/2000/svg";
+    var displayRoot = document.getElementById("display_root");
+    addPoints(controlPoints, "control_point", displayRoot);
+    addPoints(featurePoints, "feature_point", displayRoot);
+
+    // convert control points for voronoi library
+    var pts = [];
+    for (var i = 0; i < featurePoints.list_.length; i++) {
+      var item = featurePoints.list_[i];
+      pts.push(item.data_);
+    }
+    var vgDiagram = d3.geom.voronoi(pts);
+
+    // build the graph display
+    var edgeDisplays = [];
+    for(var i=0; i < vgDiagram.length; i++) {
+      var polygon = vgDiagram[i];
+      var pt0 = polygon[0];
+      var d = "M" + 400*pt0[0] + "," +400*pt0[1];
+      for( var ptIndex = 1; ptIndex < polygon.length; ptIndex++) {
+        var pt = polygon[ptIndex];
+        d += "L" + 400*pt[0] + "," +400*pt[1];
+      }
+      d += "Z";
+      var edgeDisplay = document.createElementNS(svgns, "path");
+      edgeDisplay.setAttribute("class", "voronoi_graph");
+      edgeDisplay.setAttribute("d", d);
+      displayRoot.appendChild(edgeDisplay);
+      edgeDisplays.push(edgeDisplay);
+  }
+
+  // calculate feature membership for control points
+  var controlMembership = [];
+  var membershipCounts = [];
+  for (var i = 0; i < featurePoints.list_.length; i++) {
+    membershipCounts.push(0.0);
+  }
+  for (var i = 0; i < controlPoints.list_.length; i++) {
+    var pt = controlPoints.list_[i];
+    var bestDistance = 1000;
+    var bestFeature = -1;
+    var featureMembership = [];
+    featureMembership.pt = i;
+    for (var j=0; j < featurePoints.list_.length; j++) {
+      var feature = featurePoints.list_[j];
+      var distance = feature.distanceNorm2(pt);
+      if (distance < bestDistance) {
+        bestDistance = distance;
+        bestFeature = j;
+      }
+
+      featureMembership.push(rbfKernal(distance));
+    }
+    normalizeVector(featureMembership);
+    controlMembership.push(featureMembership);
+    if (bestFeature != -1) {
+      membershipCounts[bestFeature]++;
+    }
+  }
+  console.log(membershipCounts);
+  console.log(controlMembership);
+
+  controlMembership.sort(function(a,b) { return b[0] - a[0] } );
+  console.log(controlMembership);
+
+  </script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+javac Boid.java       
+javac BoidWorld.java  
+javac BoidWorldView.java  
+javac Lake.java       
+javac LakeFlock.java
+javac com/oursland/SimpleApp.java   
+javac com/oursland/SimpleTimer.java   
+javac com/oursland/graphics2d/CDoublePoint.java   
+javac com/oursland/graphics2d/CDoubleVector.java  
+javac com/oursland/graphics2d/IViewport.java
+javac com/oursland/graphics2d/ViewportImpl.java

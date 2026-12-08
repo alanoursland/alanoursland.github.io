@@ -1,0 +1,225 @@
+﻿<!DOCTYPE html>
+
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml">
+<head>
+    <meta charset="utf-8" />
+    <title>Open Chord Flashcards</title>
+    <style>
+        .basic {stroke: black;}
+        .fret {stroke: black; stroke-width:1px; }
+        .s1 {stroke: black; stroke-width:1.0px; }
+        .s2 {stroke: black; stroke-width:1.2px; }
+        .s3 {stroke: black; stroke-width:1.4px; }
+        .s4 {stroke: black; stroke-width:1.6px; }
+        .s5 {stroke: black; stroke-width:1.8px; }
+        .s6 {stroke: black; stroke-width:2.0px; }
+        .glass {
+            position: fixed;
+            top: 20px;
+            left: 0px;
+            height: 90%;
+            width: 90%
+        }
+    </style>
+</head>
+<body>
+    <svg class="glass">
+        <svg x="0%" viewBox="0 0 300 175">
+            <g id='neck' transform="translate(20,20)" />
+            <g id='string-labels' transform="translate(20,5)" />
+            <g id='string-notes' transform="translate(20,10)" />
+            <g id='fret-labels' transform="translate(10,20)" />
+            <g id='fingers' transform="translate(20,20)" />
+            <text id="label" x="150" y="50%" fill="black" font-size="64" alignment-baseline="central"></text>
+        </svg>
+    </svg>
+    <div>
+        <input type="radio" id="random" name="selection" value="random" checked>
+        <label for="random">Random</label>
+        <input type="radio" id="cycle" name="selection" value="cycle">
+        <label for="cycle">Cycle</label>
+    </div>
+
+    <script src="guitar_chords.js"></script>
+    <script>
+        new function () {
+            appendChildren(
+                document.getElementById('neck'),
+                [createNut(),
+                createFret(1),
+                createFret(2),
+                createFret(3),
+                createFret(4),
+                createFret(5),
+                createString(1),
+                createString(2),
+                createString(3),
+                createString(4),
+                createString(5),
+                createString(6),
+                ]);
+            appendChildren(
+                document.getElementById('string-labels'),
+                [createStringLabel(1, '1'),
+                createStringLabel(2, '2'),
+                createStringLabel(3, '3'),
+                createStringLabel(4, '4'),
+                createStringLabel(5, '5'),
+                createStringLabel(6, '6'),
+                ]);
+            appendChildren(
+                document.getElementById('string-notes'),
+                [createStringLabel(1, 'E'),
+                createStringLabel(2, 'G'),
+                createStringLabel(3, 'B'),
+                createStringLabel(4, 'D'),
+                createStringLabel(5, 'A'),
+                createStringLabel(6, 'E'),
+                ]);
+            appendChildren(
+                document.getElementById('fret-labels'),
+                [createFretLabel(1),
+                createFretLabel(2),
+                createFretLabel(3),
+                createFretLabel(4),
+                createFretLabel(5),
+                ]);
+            appendChildren(
+                document.getElementById('fingers'),
+                [closeString(1),
+                closeString(2),
+                closeString(3),
+                closeString(4),
+                closeString(5),
+                closeString(6),
+                ]);
+        }();
+        // open position chords
+        function displayChord(chord) {
+            var fingers = document.getElementById('fingers');
+            fingers.innerHTML = "";
+            fingers.appendChild(chord());
+        }
+        var chordList_ = [
+            ["a", chord_A, "A"],
+            ["c", chord_C, "C"],
+            ["d", chord_D, "D"],
+            ["e", chord_E, "E"],
+            ["f", chord_F, "F"],
+            ["g", chord_G, "G"],
+            ["am", chord_Am, "Am"],
+            ["dm", chord_Dm, "Dm"],
+            ["em", chord_Em, "Em"],
+            ["a7", chord_A7, "A7"],
+            ["b7", chord_B7, "B7"],
+            ["c7", chord_C7, "C7"],
+            ["d7", chord_D7, "D7"],
+            ["e7", chord_E7, "E7"],
+            ["g7", chord_G7, "G7"],
+        ];
+        var selectionWeights_ = new Array(chordList_.length);
+        selectionWeights_.fill(1.0);
+
+
+        var chordIndex_ = -1;
+        var lastChordIndex_ = -1;
+        var selectTimer_ = null;
+        var displayTimer_ = null;
+        function keyDown(event) {
+            if (event.repeat) return;
+            if (event.shiftKey) return;
+            if (event.ctrlKey) return;
+            if (event.altKey) return;
+            if (event.metaKey) return;
+
+            if (document.getElementById("random").checked) {
+                if (selectTimer_ != null) {
+                    clearTimer();
+                    showCurrentLabel();
+                } else if (displayTimer_ != null) {
+                    clearTimer();
+                    selectionWeights_[chordIndex_] *= 0.9;
+                    selectChord();
+                }
+        }
+            }
+        function clearTimer() {
+            if (selectTimer_ != null) {
+                clearTimeout(selectTimer_);
+                selectTimer_ = null;
+            }
+            if (displayTimer_ != null) {
+                clearTimeout(displayTimer_);
+                displayTimer_ = null;
+            }
+        }
+        function showLabel(str) {
+            document.getElementById('label').innerHTML = str;
+        }
+        function clearLabel() {
+            showLabel("");
+        }
+        var chordCycle = [-1, 1, 0];
+        function selectChordCycle() {
+            chordCycle[0]++;
+            if (chordCycle[0] >= 8) {
+                chordCycle[1]++;
+                chordCycle[0] = 0;
+            }
+            if (chordCycle[1] >= chordList_.length) {
+                chordCycle[2]++;
+                chordCycle[1] = chordCycle[2] + 1;
+            }
+            if (chordCycle[2] >= chordList_.length || chordCycle[1] >= chordList_.length) {
+                chordCycle[1] = 1;
+                chordCycle[2] = 0;
+            }
+            chordIndex_ = (chordCycle[0] % 2) ? chordCycle[1] : chordCycle[2];
+            lastChordIndex_ = chordIndex_;
+        }
+        function selectRandomChord() {
+            while (chordIndex_ == lastChordIndex_) {
+                chordIndex_ = Math.floor(Math.random() * chordList_.length);
+            }
+            lastChordIndex_ = chordIndex_;
+        }
+        function selectRandomWeightedChord() {
+            var sum = selectionWeights_.reduce(function (a, b) {
+                return a + b;
+            }, 0);
+            while (chordIndex_ == lastChordIndex_) {
+                var r = Math.random() * sum;
+                for (var i = 0; i < selectionWeights_.length; i++) {
+                    r -= selectionWeights_[i];
+                    if (r < 0) {
+                        chordIndex_ = i;
+                        break;
+                    }
+                }
+            }
+            lastChordIndex_ = chordIndex_;
+
+        }
+        function showCurrentLabel() {
+            clearTimer();
+            showLabel(chordList_[chordIndex_][2]);
+            displayTimer_ = setTimeout(selectChord, 1000);
+        }
+        function selectChord() {
+            clearTimer();
+            clearLabel();
+            if (document.getElementById("random").checked)
+                selectRandomWeightedChord();
+            else
+                selectChordCycle();
+            displayChord(chordList_[chordIndex_][1]);
+            selectTimer_ = setTimeout(showCurrentLabel, 3000);
+        }
+
+        selectChord();
+
+        window.addEventListener("keydown", keyDown);
+        window.addEventListener("click", keyDown);
+    </script>
+</body>
+</html>

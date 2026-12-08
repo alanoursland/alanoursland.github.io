@@ -1,0 +1,478 @@
+<!DOCTYPE html><meta charset="utf-8">
+<html>
+<head>
+  <style>
+    .example {
+      width: 400px;
+      height: 400px;
+      border-width: 1px;
+      border-color: black;
+      border-style: solid;
+    }
+    .data_point {
+      fill: black;
+      fill-opacity: 0.5;
+      stroke: none;
+      r: 1;
+    }
+    .ellipse_marker {
+        fill: none;
+        stroke: darkred;
+        stroke-width: 2.0;
+    }
+  </style>
+</head>
+<body>
+  <div>
+    <svg id="d1" class="example" viewBox="-200 -200 400 400"></svg>
+    <span id="t1"></span>
+  </div>
+  <div>
+    <svg id="d2" class="example" viewBox="-200 -200 400 400"></svg>
+    <span id="t2"></span>
+  </div>
+  <div>
+    <svg id="d3" class="example" viewBox="-200 -200 400 400"></svg>
+    <span id="t3"></span>
+  </div>
+  <div>
+    <svg id="d4" class="example" viewBox="-200 -200 400 400"></svg>
+    <span id="t4"></span>
+  </div>
+  <script>
+    var svgns = "http://www.w3.org/2000/svg";
+
+    function n01() {
+      // Standard Normal variate using Box-Muller transform.
+      var u = 0, v = 0;
+      while(u === 0) u = Math.random(); //Converting [0,1) to (0,1)
+      while(v === 0) v = Math.random();
+      return Math.sqrt( -2.0 * Math.log( u ) ) * Math.cos( 2.0 * Math.PI * v );
+    }
+
+    function calculateEigens(xx, xy, yy) {
+      var T = xx + yy;                   // trace
+      var D = xx * yy - xy * xy;         // determininant
+      var Q = Math.sqrt(T * T - 4 * D);  // right side of quadratic formula
+      var L1 = (T + Q) / 2;
+      var L2 = (T - Q) / 2;
+      var v1 = cov_norm(yy - xy - L1, xx - xy - L1);
+      var v2 = cov_norm(yy - xy - L2, xx - xy - L2);
+      // If the largest eigenvalue is zero, use the x-axis as vector.
+      if (L1 == 0) v1 = [1, 0];
+      // if the second eigenvalue is zero, use vector perpendicular to v1.
+      if (L2 == 0) v2 = [v1[1], -v1[0]];
+      return [[L1, L2], [v1, v2]];
+    }
+
+    function cov_norm(a, b) {
+      var mag = Math.sqrt(a * a + b * b);
+      return [a/mag, b/mag];
+    }
+
+    function addPoint(parent, x, y) {
+      var pt = document.createElementNS(svgns, "circle");
+      pt.setAttribute("cx", x);
+      pt.setAttribute("cy", y);
+      pt.setAttribute("class", "data_point");
+      parent.appendChild(pt);
+    }
+
+    function addEllipse(parent) {
+      var sigma = calculateCovariance(parent.data);
+      var eig = calculateEigens(sigma[0], sigma[1], sigma[3]);
+      var eig_val = eig[0];
+      var eig_vecs = eig[1];
+      var eig_vec1 = eig_vecs[0];
+      var eig_vec2 = eig_vecs[1];
+      if (eig_val[0] < 1) eig_val[0] = 1;
+      if (eig_val[1] < 1) eig_val[1] = 1;
+      var angle = Math.atan2(eig_vec1[1], eig_vec1[0]) * 180 / Math.PI;
+      var ellipse = document.createElementNS(svgns, "ellipse");
+      ellipse.setAttribute("cx", 0);
+      ellipse.setAttribute("cy", 0);
+      ellipse.setAttribute("rx", Math.sqrt(eig_val[0]));
+      ellipse.setAttribute("ry", Math.sqrt(eig_val[1]));
+      ellipse.setAttribute(
+        "transform",
+        "rotate(" + angle + ")");
+      ellipse.setAttribute("class", "ellipse_marker");
+      if (parent.ellipse_markers == null) parent.ellipse_markers = [];
+      parent.ellipse_markers.push(ellipse);
+      parent.appendChild(ellipse);
+      parent.sigma = sigma;
+    }
+
+    function makeGaussian(mean, sigma) {
+      var det = sigma[0]*sigma[3] - sigma[1]*sigma[2];
+      var a = sigma[3]/det;
+      var b = -sigma[1]/det;
+      var c = -sigma[2]/det;
+      var d = sigma[0]/det;
+      var twopi = 2 * Math.PI;
+      var k = Math.sqrt(1.0/(twopi*twopi*det));
+      return function (pt) {
+        var x = pt[0] - mean[0];
+        var y = pt[1] - mean[1];
+        var xx = x*x;
+        var yy = y*y;
+        var xy = x*y;
+        var q = a*xx + b*xy + c*xy + d*yy;
+        var e = -0.5*q;
+        return k*Math.exp(e);
+      }
+    }
+
+    function makeAddGaussian(meanX, meanY, errX, errY) {
+      return function (parent) {
+        if (parent.data == undefined) parent.data = [];
+        var x = errX*n01() + meanX;
+        var y = errY*n01() + meanY;
+        addPoint(parent, x, y);
+        parent.data.push([x, y]);
+      };
+    }
+
+    function makeAddRect(left, right, top, bottom) {
+      var dx = right - left;
+      var dy = bottom - top;
+      return function (parent) {
+        if (parent.data == undefined) parent.data = [];
+        var x = dx*Math.random() + left;
+        var y = dy*Math.random() + top;
+        addPoint(parent, x, y);
+        parent.data.push([x, y]);
+      };
+    }
+
+    function doN(n, parent, fn) {
+      while (n > 0) {
+        fn(parent);
+        n--;
+      }
+      return calculateCovariance(parent.data);
+    }
+
+    function kl(data, fn) {
+      // get probability density for fn
+      var p_fn = [];
+      for (var i = 0; i < data.length; i++) {
+        p_fn.push(fn(data[i]));
+      }
+      // // get sum of p_fn
+      // var sum = 0;
+      // for (var i = 0; i < data.length; i++) {
+      //   sum += p_fn[i];
+      // }
+      // // normalize p_fn
+      // for (var i = 0; i < data.length; i++) {
+      //   sum /= sum;
+      // }
+      var ln2 = Math.log(2);
+      var p_data = 1/data.length;
+      var kl1 = 0;
+      var kl2 = 0;
+      for (var i = 0; i < data.length; i++) {
+        kl1 += p_data * Math.log(p_data/p_fn[i])/ln2
+        kl2 += p_fn[i] * Math.log(p_fn[i]/p_data)/ln2
+      }
+      return [kl1, kl2];
+    }
+
+    function calculateMoment(pts, moment, a) {
+      var mean = calculateMeanK(pts, a);
+      var cov = calculateCovarianceK(pts, a, a);
+      var sdMoment = Math.pow(cov, moment/2);
+      var result = 0;
+      for (var i = 0; i < pts.length; i++) {
+        result += Math.pow(pts[i][a] - mean, moment);
+      }
+      result /= pts.length;
+      result /= sdMoment;
+      return result;
+    }
+
+    function calculateMeanK(pts, a) {
+      var result = 0;
+      for (var i = 0; i < pts.length; i++) {
+        result += pts[i][a];
+      }
+      return result / pts.length;
+    }
+    function calculateMean(pts) {
+      // assume dimension of 2
+      return [calculateMeanK(pts, 0), calculateMeanK(pts, 1)];
+    }
+
+    function calculateCovarianceK(pts, a, b) {
+      var x = 0;
+      var y = 0;
+      var xy = 0;
+      for (var i = 0; i < pts.length; i++) {
+        var xi = pts[i][a];
+        var yi = pts[i][b];
+        x += xi;
+        y += yi;
+        xy += xi*yi;
+      }
+      x /= pts.length;
+      y /= pts.length;
+      xy /= pts.length;
+      return xy-x*y;
+    }
+    function calculateCovariance(pts) {
+      // var xx = calculateCovarianceK(pts, 0, 0);
+      // var xy = calculateCovarianceK(pts, 0, 1);
+      // var yy = calculateCovarianceK(pts, 1, 1);
+      // return [xx, xy, xy, yy];
+      var x = 0;
+      var y = 0;
+      var xx = 0;
+      var xy = 0;
+      var yy = 0;
+      for (var i = 0; i < pts.length; i++) {
+        var xi = pts[i][0];
+        var yi = pts[i][1];
+        x += xi;
+        y += yi;
+        xx += xi*xi;
+        xy += xi*yi;
+        yy += yi*yi;
+      }
+      x /= pts.length;
+      y /= pts.length;
+      xx /= pts.length;
+      xy /= pts.length;
+      yy /= pts.length;
+      return [xx-x*x, xy-x*y, xy-x*y, yy-y*y];
+    }
+
+    function calculateSkewK(pts, a, b, c) {
+      var meanA, meanB, meanC;
+      var sdA, sdB, sdC;  // standard deviation
+
+      meanA = calculateMeanK(pts, a);
+      sdA = Math.sqrt(calculateCovarianceK(pts, a, a));
+
+      if (b == a) {
+        meanB = meanA;
+        sdB = sdA;
+      } else {
+        meanB = calculateMeanK(pts, b);
+        sdB = Math.sqrt(calculateCovarianceK(pts, b, b));
+      }
+
+      if (c == b) {
+        meanC = meanB;
+        sdC = sdB;
+      } else {
+        meanB = calculateMeanK(pts, c);
+        sdB = Math.sqrt(calculateCovarianceK(pts, c, c));
+      }
+
+      var abc = 0;
+      for (var i = 0; i < pts.length; i++) {
+        abc += (pts[a] - meanA) * (pts[b] - meanB) * (pts[c] - meanC);
+      }
+      abc /= pts.length;
+
+      return abc / (sdA*sdB*sdC);
+    }
+    function calculateSkew(pts) {
+      var xx = calculateMoment(pts, 3, 0);
+      var yy = calculateMoment(pts, 3, 1);
+      return [xx, yy];
+    }
+
+    function calculateKurtosisK(pts, a) {
+      var mean = calculateMeanK(pts, a);
+      var cov = calculateCovarianceK(pts, a, a);
+      var sd4 = cov*cov;
+      var result = 0;
+      for (var i = 0; i < pts.length; i++) {
+        result += Math.pow(pts[i][a] - mean, 4);
+      }
+      result /= pts.length;
+      result /= sd4;
+      return result;
+    }
+    function calculateKurtosisSub3(pts) {
+      var xx = calculateMoment(pts, 4, 0);
+      var yy = calculateMoment(pts, 4, 1);
+      return [xx-3, yy-3];
+    }
+
+
+    var histMinX = -200;
+    var histMinY = -200;
+    var histMaxX = 200;
+    var histMaxY = 200;
+    var histBins = 20;
+    var histBinsSquare = histBins * histBins;
+    var histCellWidth = (histMaxX - histMinX) / histBins;
+    var histCellHeight = (histMaxY - histMinY) / histBins;
+    var histCellArea = histCellWidth * histCellHeight;
+    function buildHistogram() {
+      var result = [];
+      result.count = 0;
+      // We allow a uniform distribution across the entire histogram so that no cell has a zero
+      // probability.
+      // Zero probability breaks KL divergence.
+      result.uniform = 0;
+      for(var i = 0; i < histBins; i++) {
+        var row = [];
+        for(var j = 0; j < histBins; j++) {
+          row.push(0);
+        }
+        result.push(row);
+      }
+      return result;
+    }
+
+    function logHistogram(name, h) {
+      console.log(name + " = ");
+      for(var i = 0; i < histBins; i++) {
+        var row = i + "\t";
+        for(var j = 0; j < histBins; j++) {
+          var p = getCellPdf(h, [j, i]);
+          row = row + p.toFixed(2);
+        }
+        console.log("\t" + row);
+      }
+      console.log("");
+    }
+
+    function getCellCenter(cell) {
+      return [cell[0]*histCellWidth + histMinX + histCellWidth/2,
+              cell[1]*histCellHeight + histMinY + histCellHeight/2];
+    }
+
+    function getCellForPt(pt) {
+      return [Math.floor((pt[0]-histMinX) / histCellWidth),
+              Math.floor((pt[1]-histMinY) / histCellHeight)];
+    }
+
+    function isValidCell(cell) {
+      if (cell[0] < 0 || cell[0] >= histBins) return false;
+      if (cell[1] < 0 || cell[1] >= histBins) return false;
+      return true;
+    }
+
+    function addPointToHistogram(h, pt) {
+      var cell = getCellForPt(pt);
+      if (!isValidCell(cell)) return;
+      h[cell[0]][cell[1]]++;
+      h.count++;
+    }
+
+    function addWeightToHistogram(h, cell, w) {
+      if (!isValidCell(cell)) return;
+      w *= histCellArea;  // account for cell area
+      h[cell[0]][cell[1]] += w;
+      h.count += w;
+    }
+
+    function getCellPdf(h, cell) {
+      return (h[cell[0]][cell[1]] + (h.uniform / histBinsSquare)) / (h.count + h.uniform);
+    }
+
+    function setUniformPdf(h, uniformPdf) {
+      var totalPdf = (uniformPdf*histBinsSquare);
+
+      // totalPdf = uniform / (count + uniform)
+      // totalPdf (count + uniform) = uniform
+      // totalPdf * count + totalPdf * uniform = uniform
+      // totalPdf * count = uniform - totalPdf * uniform
+      // (totalPdf * count) = uniform * (1 - totalPdf)
+      // uniform = (totalPdf * count) / (1 - totalPdf)
+
+      h.uniform = (totalPdf * h.count) / (1 - totalPdf);
+      // h.uniform = percentOfTotal * h.count;
+    }
+
+    function calculateKLWithHistogram(pts, fn) {
+      var uniform = 0.00001;
+      var P = buildHistogram();
+      for(var i = 0; i < pts.length; i++) {
+        addPointToHistogram(P, pts[i]);
+      }
+      setUniformPdf(P, uniform);
+      var Q = buildHistogram();
+      for(var i = 0; i < histBins; i++) {
+        for(var j = 0; j < histBins; j++) {
+          var cell = [j, i];
+          var pt = getCellCenter(cell);
+          var w = fn(pt);
+          addWeightToHistogram(Q, cell, 200*w);
+        }
+      }
+      setUniformPdf(Q, uniform);
+      // logHistogram("P", P);
+      // logHistogram("Q", Q);
+
+      // Calculate P||Q
+      var log2 = Math.log(2);
+      var result = 0;
+      for(var i = 0; i < histBins; i++) {
+        for(var j = 0; j < histBins; j++) {
+          var cell = [j, i];
+          var pi = getCellPdf(P, cell);
+          var qi = getCellPdf(Q, cell);
+          if (pi != 0 && qi != 0) {
+            var kl = pi * Math.log(pi/qi)/log2;
+            result += kl;
+            // console.log(pi + "\t" + qi + "\t" + kl);
+          }
+        }
+      }
+      return result;
+    }
+
+    function setStats(id, data) {
+      var row = "<div>$1</div>\n";
+      var moment1 = calculateMean(data);
+      var moment2 = calculateCovariance(data);
+      var moment3 = calculateSkew(data);
+      var moment4 = calculateKurtosisSub3(data);
+      var eigenvalues = calculateEigens(moment2[0], moment2[1], moment2[3]);
+      var klUniform = kl(data, makeGaussian(moment1, moment2));
+      var klHistogram = calculateKLWithHistogram(data, makeGaussian(moment1, moment2));
+
+      var result = "";
+      result += row.replace("$1", "Mean: " + moment1);
+      result += row.replace("$1", "Covariance: " + moment2);
+      result += row.replace("$1", "Skew: " + moment3);
+      result += row.replace("$1", "Kurtosis-3: " + moment4);
+      result += row.replace("$1", "Eig: " + Math.sqrt(eigenvalues[0][0]) + ", " + Math.sqrt(eigenvalues[0][1]));
+      result += row.replace("$1", "KL Uniform: " + klUniform);
+      result += row.replace("$1", "KL Histogram: " + klHistogram);
+
+      document.getElementById(id).innerHTML = result;
+    }
+
+    var d1 = document.getElementById("d1");
+    doN(1000, d1, makeAddGaussian(0, 0, 50, 25));
+    addEllipse(d1);
+
+    var d2 = document.getElementById("d2");
+    doN(500, d2, makeAddGaussian(0, -25, 50, 5));
+    doN(500, d2, makeAddGaussian(0, 25, 50, 5));
+    addEllipse(d2);
+
+    var d3 = document.getElementById("d3");
+    doN(1000, d3, makeAddRect(-85, 85, -45, 45));
+    addEllipse(d3);
+
+    var d4 = document.getElementById("d4");
+    doN(500, d4, makeAddRect(-125, 125, -5, 5));
+    doN(500, d4, makeAddRect(-5, 5, -70, 70));
+    addEllipse(d4);
+
+    setStats("t1", d1.data);
+    setStats("t2", d2.data);
+    setStats("t3", d3.data);
+    setStats("t4", d4.data);
+
+  </script>
+</body>
+</html

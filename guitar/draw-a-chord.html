@@ -1,0 +1,329 @@
+
+<!DOCTYPE html>
+
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml">
+<head>
+    <meta charset="utf-8" />
+    <title>Draw a Chord</title>
+    <style>
+        .basic {stroke: black;}
+        .fret {stroke: black; stroke-width:1px; }
+        .s1 {stroke: black; stroke-width:1.0px; }
+        .s2 {stroke: black; stroke-width:1.2px; }
+        .s3 {stroke: black; stroke-width:1.4px; }
+        .s4 {stroke: black; stroke-width:1.6px; }
+        .s5 {stroke: black; stroke-width:1.8px; }
+        .s6 {stroke: black; stroke-width:2.0px; }
+        .glass {
+            position: fixed;
+            top: 0px;
+            left: 25%;
+            height: 100%;
+            width: 75%;
+        }
+        .ui {
+            position: fixed;
+            top: 0px;
+            left: 0px;
+            height: 100%;
+            width: 25%;
+            font-size: 3vw;
+            text-align: right;
+        }
+        .select-ui { font-size: 2vw; }
+        optgroup { font-size:2vw; }
+    </style>
+</head>
+<body>
+    <svg class="glass">
+        <svg x="0%" viewBox="0 0 175 175" preserveAspectRatio=xMidYMin>
+            <g id='neck' transform="translate(20,20)" />
+            <g id='fret-labels' transform="translate(10,20)" />
+            <g id='fingers' transform="translate(20,20)" />
+            <text id="label" x="150" y="50%" fill="black" font-size="64" alignment-baseline="central"></text>
+        </svg>
+    </svg>
+    <div class="ui">
+        <!-- UI Controls -->
+        <div>
+            Top Fret 
+            <select id="top_fret" class="select-ui" onchange="rebuildChart()">
+                <optgroup>
+                    <option value="1">1</option>
+                    <option value="2">2</option>
+                    <option value="3">3</option>
+                    <option value="4">4</option>
+                    <option value="5">5</option>
+                    <option value="6">6</option>
+                    <option value="7">7</option>
+                    <option value="8">8</option>
+                    <option value="9">9</option>
+                    <option value="10">10</option>
+                    <option value="11">11</option>
+                    <option value="12">12</option>
+                    <option value="13">13</option>
+                    <option value="14">14</option>
+                    <option value="15">15</option>
+                    <option value="16">16</option>
+                    <option value="17">17</option>
+                    <option value="18">18</option>
+                    <option value="19">19</option>
+                </optgroup>
+            </select>
+        </div>
+        <div>
+            Fret 1 
+            <select id="string1" class="select-ui" onchange="rebuildChart()">
+                <optgroup>
+                    <option value="X">X</option>
+                    <option value="O">O</option>
+                    <option value="1">1</option>
+                    <option value="2">2</option>
+                    <option value="3">3</option>
+                    <option value="4">4</option>
+                    <option value="5">5</option>
+                </optgroup>
+            </select>
+        </div>
+        <div>
+            Fret 2 
+            <select id="string2" class="select-ui" onchange="rebuildChart()">
+                <optgroup>
+                    <option value="X">X</option>
+                    <option value="O">O</option>
+                    <option value="1">1</option>
+                    <option value="2">2</option>
+                    <option value="3">3</option>
+                    <option value="4">4</option>
+                    <option value="5">5</option>
+                </optgroup>
+            </select>
+        </div>
+        <div>
+            Fret 3 
+            <select id="string3" class="select-ui" onchange="rebuildChart()">
+                <optgroup>
+                    <option value="X">X</option>
+                    <option value="O">O</option>
+                    <option value="1">1</option>
+                    <option value="2">2</option>
+                    <option value="3">3</option>
+                    <option value="4">4</option>
+                    <option value="5">5</option>
+                </optgroup>
+            </select>
+        </div>
+        <div>
+            Fret 4 
+            <select id="string4" class="select-ui" onchange="rebuildChart()">
+                <optgroup>
+                    <option value="X">X</option>
+                    <option value="O">O</option>
+                    <option value="1">1</option>
+                    <option value="2">2</option>
+                    <option value="3">3</option>
+                    <option value="4">4</option>
+                    <option value="5">5</option>
+                </optgroup>
+            </select>
+        </div>
+        <div>
+            Fret 5 
+            <select id="string5" class="select-ui" onchange="rebuildChart()">
+                <optgroup>
+                    <option value="X">X</option>
+                    <option value="O">O</option>
+                    <option value="1">1</option>
+                    <option value="2">2</option>
+                    <option value="3">3</option>
+                    <option value="4">4</option>
+                    <option value="5">5</option>
+                </optgroup>
+            </select>
+        </div>
+        <div>
+            Fret 6 
+            <select id="string6" class="select-ui" onchange="rebuildChart()">
+                <optgroup>
+                    <option value="X">X</option>
+                    <option value="O">O</option>
+                    <option value="1">1</option>
+                    <option value="2">2</option>
+                    <option value="3">3</option>
+                    <option value="4">4</option>
+                    <option value="5">5</option>
+                </optgroup>
+            </select>
+        </div>
+        <div>
+            Finger 1 
+            <select id="finger1" class="select-ui" onchange="rebuildChart()">
+                <optgroup>
+                    <option value=""></option>
+                    <option value="1">1</option>
+                    <option value="2">2</option>
+                    <option value="3">3</option>
+                    <option value="4">4</option>
+                </optgroup>
+            </select>
+        </div>
+        <div>
+            Finger 2 
+            <select id="finger2" class="select-ui" onchange="rebuildChart()">
+                <optgroup>
+                    <option value=""></option>
+                    <option value="1">1</option>
+                    <option value="2">2</option>
+                    <option value="3">3</option>
+                    <option value="4">4</option>
+                </optgroup>
+            </select>
+        </div>
+        <div>
+            Finger 3 
+            <select id="finger3" class="select-ui" onchange="rebuildChart()">
+                <optgroup>
+                    <option value=""></option>
+                    <option value="1">1</option>
+                    <option value="2">2</option>
+                    <option value="3">3</option>
+                    <option value="4">4</option>
+                </optgroup>
+            </select>
+        </div>
+        <div>
+            Finger 4 
+            <select id="finger4" class="select-ui" onchange="rebuildChart()">
+                <optgroup>
+                    <option value=""></option>
+                    <option value="1">1</option>
+                    <option value="2">2</option>
+                    <option value="3">3</option>
+                    <option value="4">4</option>
+                </optgroup>
+            </select>
+        </div>
+        <div>
+            Finger 5 
+            <select id="finger5" class="select-ui" onchange="rebuildChart()">
+                <optgroup>
+                    <option value=""></option>
+                    <option value="1">1</option>
+                    <option value="2">2</option>
+                    <option value="3">3</option>
+                    <option value="4">4</option>
+                </optgroup>
+            </select>
+        </div>
+        <div>
+            Finger 6 
+            <select id="finger6" class="select-ui" onchange="rebuildChart()">
+                <optgroup>
+                    <option value=""></option>
+                    <option value="1">1</option>
+                    <option value="2">2</option>
+                    <option value="3">3</option>
+                    <option value="4">4</option>
+                </optgroup>
+            </select>
+        </div>
+    </div>
+
+    <script src="guitar_chords.js"></script>
+    <script>
+        function rebuildChart() {
+            document.getElementById('neck').innerHTML = "";
+            document.getElementById('fret-labels').innerHTML = "";
+            document.getElementById('fingers').innerHTML = "";
+
+            var topFretIndex = document.getElementById("top_fret").value;
+            var fret0 = undefined;
+            if (topFretIndex == 1) {
+                fret0 = createNut();
+            } else {
+                fret0 = createFret(0);
+            }
+
+            appendChildren(
+                document.getElementById('neck'),
+                [
+                fret0,
+                createFret(1),
+                createFret(2),
+                createFret(3),
+                createFret(4),
+                createFret(5),
+                createString(1, width=1),
+                createString(2, width=1),
+                createString(3, width=1),
+                createString(4, width=1),
+                createString(5, width=1),
+                createString(6, width=1),
+                ]);
+            if (topFretIndex > 1) {
+                appendChildren(
+                    document.getElementById('fret-labels'),
+                    [createFretLabel(topFretIndex, 1),
+                    ]);
+            }
+            appendChildren(
+                document.getElementById('fingers'),
+                [closeString(1),
+                closeString(2),
+                closeString(3),
+                closeString(4),
+                closeString(5),
+                closeString(6),
+                ]);
+
+            var s1 = document.getElementById("string1").value;
+            var s2 = document.getElementById("string2").value;
+            var s3 = document.getElementById("string3").value;
+            var s4 = document.getElementById("string4").value;
+            var s5 = document.getElementById("string5").value;
+            var s6 = document.getElementById("string6").value;
+
+            var f1 = document.getElementById("finger1").value;
+            var f2 = document.getElementById("finger2").value;
+            var f3 = document.getElementById("finger3").value;
+            var f4 = document.getElementById("finger4").value;
+            var f5 = document.getElementById("finger5").value;
+            var f6 = document.getElementById("finger6").value;
+
+            console.log(f1, f2, f3, f4, f5, f6);
+
+            // displayChord(chord_A);
+            displayChord(function () {
+                return createChord(
+                    [s1, s2, s3, s4, s5, s6],
+                    [f1, f2, f3, f4, f5, f6],
+                    'white',
+                    'black')
+                });
+        }
+        new function () {
+            rebuildChart();
+        }();
+        // open position chords
+        function displayChord(chord) {
+            var fingers = document.getElementById('fingers');
+            fingers.innerHTML = "";
+            fingers.appendChild(chord());
+        }
+        function keyDown(event) {
+            if (event.repeat) return;
+            if (event.shiftKey) return;
+            if (event.ctrlKey) return;
+            if (event.altKey) return;
+            if (event.metaKey) return;
+        }
+        function showLabel(str) {
+            document.getElementById('label').innerHTML = str;
+        }
+
+        window.addEventListener("keydown", keyDown);
+        // window.addEventListener("click", keyDown);
+    </script>
+
+</body>
+</html>

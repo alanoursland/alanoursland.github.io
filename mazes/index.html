@@ -1,0 +1,80 @@
+<html>
+<header></header>
+<body>
+	<svg id="svg_root" width="10000" height="100%" >
+	</svg>
+	<script>
+		var svgns = "http://www.w3.org/2000/svg";
+		var svg = document.getElementById("svg_root");
+		var rows = 10;
+		var cols = 120;
+		var spacing = 30;
+		var radius = 5;
+		var start_x = radius + 1;
+		var start_y = radius + 1;
+		
+		svg.setAttribute("width", start_x + cols * spacing + radius);
+		svg.setAttribute("height", start_y + rows * spacing + radius);
+		
+		function getX(row, col) {
+			return (start_x + col * spacing);
+		}
+		
+		function getY(row, col) {
+			return (start_y + row * spacing);
+		}
+		
+		function makeCircle(row, col) {
+		  var circle = document.createElementNS(svgns, "circle");
+		  circle.setAttribute("cx", getX(row, col));
+		  circle.setAttribute("cy", getY(row, col));
+		  circle.setAttribute("r", radius);
+		  circle.setAttribute("stroke", "black");
+		  circle.setAttribute("fill", "none");
+		  svg.appendChild(circle);
+		}
+		
+		makeCircle(0, 0);
+		makeCircle(0, cols-1);
+		
+		// for (var i = 0; i < rows; i++) {
+		// 	for (var j = 0; j < cols; j++) {
+		// 		makeCircle(i,j);
+		// 	}
+		// }
+		
+		for (var j = 1; j < cols; j++) {
+			var prev_row = -1;
+			
+			var temp_rows = rows;
+			var temp_prev_rows = rows;
+			if (j < rows) {
+				temp_rows = j + 1;
+				temp_prev_rows = j;
+			}
+			if ((cols - j) < rows) {
+				temp_rows = (cols - j);
+				temp_prev_rows = (cols - j) + 1;
+			}
+			
+			for (var i = 0; i < temp_rows; i++) {
+				var from_row = -1;
+				while (from_row < 0 || from_row >= temp_prev_rows || from_row < prev_row) {
+					var select = Math.floor(Math.random() * 3) - 1;
+					from_row = i + select;
+				}
+				prev_row = from_row;
+				var line = document.createElementNS(svgns, "line");
+				line.setAttribute("x1", getX(from_row, j-1));
+				line.setAttribute("y1", getY(from_row, j-1));
+				line.setAttribute("x2", getX(i, j));
+				line.setAttribute("y2", getY(i, j));
+				line.setAttribute("stroke", "black");
+				line.setAttribute("stroke-width", 2);
+				svg.appendChild(line);
+			}
+		}
+		
+	</script>
+</body>
+</html>

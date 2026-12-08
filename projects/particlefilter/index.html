@@ -1,0 +1,167 @@
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=us-ascii">
+</head>
+<body>
+<script type="text/javascript"><!--
+google_ad_client = "pub-6452059788192227";
+google_ad_width = 728;
+google_ad_height = 90;
+google_ad_format = "728x90_as";
+google_ad_type = "text";
+google_ad_channel ="8440106669";
+google_color_border = "2D5893";
+google_color_bg = "99AACC";
+google_color_link = "000000";
+google_color_url = "000099";
+google_color_text = "003366";
+//--></script>
+<script type="text/javascript"
+  src="http://pagead2.googlesyndication.com/pagead/show_ads.js">
+</script>
+
+<h1>Particle Filter Demo</h1>
+
+<object classid="clsid:CAFEEFAC-0015-0000-0000-ABCDEFFEDCBA"
+        width="300" height="500"
+        archive="pfdemo.jar">
+  <param name="archive" value="pfdemo.jar">
+  <param name="code" value="ParticleFilterDemo">
+  <comment>
+    <embed code="ParticleFilterDemo" type="application/x-java-applet;jpi-version=1.5.0"
+           width="300" height="500"
+           archive="pfdemo.jar">
+      <noembed>
+        No Java Support.
+      </noembed>
+    </embed>
+  </comment>
+</object>
+
+<p>I wrote this applet to explore how particle filters work -- partially in an effort to improve
+<a href="http://oursland.net/projects/fastslam/">my FastSLAM implementation</a> and partially for another project I am working on.</p>
+
+<p><a href="http://en.wikipedia.org/wiki/Particle_filter">Wikipedia has a nice article on particle filters</a> if you would like more background.</p>
+
+<p>In FastSLAM, the particle filter is used to represent the robot localization. The filter as a whole represents the expectation distribution of the robot's pose (pose = XY coordinates and heading). Each particle in the filter represents a single pose. A history of particles represents the path the robot has traversed. </p>
+
+<p>Given a previous pose distribution, a current sensor reading, and a likelihood distribution of the robot's pose base on the sensor reading, the particle filter calculates a new pose distribution. This new distribution is conditioned on both the previous
+ pose and the current sensor reading. </p>
+
+<p>The particle filter algorithm is:</p>
+<ol>
+<li>Initialize the distribution. The initial distribution can be anything. In this demo, a uniform distribution over a predefined range is used.</li>
+<li>Observe the system and find a (proportional) probability for each particle that the particle is an accurate representation of the system based on that observation. We refer to this value as a particle's importance weight. In this demo, the selected function calculates the particle weight directly from </li>
+<li>Normalize the particle weights. </li><li>Resample the distribution to get a new distribution. A particle is selected at a frequency proportional to its importance weight.</li>
+<li>Add noise to the filter. Because a particle may be resampled multiple times, we need to move some of the particles slightly make the distribution cover the space better. Add small random values to each parameter of each filter.</li>
+<li>If you have a prediction on how the system changes between time steps, you can update each particle in the filter according to the prediction.</li>
+<li>Repeat from step 2. </li>
+</ol>
+
+<p>This demo includes a few different methods for some of these steps. The variants are discussed in more detail in the experiments section.</p>
+
+<p>The particle filter solves a very similar problem as the 
+<a href="http://www.cs.unc.edu/~welch/media/pdf/kalman_intro.pdf">Kalman filter</a>. 
+Welch and Bishop describe the type of process to which the Kalman filter is often applied. At each time step, the process is observed. The observation is used to update the expected state of the process. Each observation increases the confidence in the expected state. As time passes, the process is believed to change in an unknown way. Between each observation, the confidence of the expected value is reduced. The Kalman filter represents state with a Gaussian function. The mean of the function is the expected value, and the standard deviation of the function describes the confidence. As the standard deviation decreases, the expected range of the state shrinks and the confidence in the mean increases. As the standard deviation increases, the range of probable state values increase and confidence decreases. The observation update equation combines two Gaussians (expectation and observation) in a way that the resulting Gaussian always has a smaller standard deviation than both of the two source Gaussians. The time update simple adds a small value to the state Gaussian to represent process drift.</p>
+
+<p>Instead of using a closed form equation to represent expectation, the particle filter uses a set of particles to represent expectation. In a Cartesian plane, each particle might be a point. The density of the points in an area represents the expectation that the actual system state is in that area. One could take a histogram of the particles to get an alternative representation of the state expectation. In fact, I do just that in this demo to display the particle filter distribution.</p>
+
+<p>The following experiments will guide you through the different features of this demo and hopefully give you some insight into how to use a particle filter.</p>
+
+<p><b>Experiment 1: Introduction</b><br>
+The applet initializes with approximately 500 particles, each containing a single floating point number, uniformly distributed between -15 and 15. The distribution is displayed graphically in blue with a histogram. The histogram is always normalized to the same display height. Overlaying the histogram in black is a Gaussian function. This represents the likelihood that a particle accurately models the system state. Like the histogram, the display for this Gaussian is always normalized to the same height.</p>
+
+<p>Press the "Update" button. The histogram will adapt to fit the Gaussian. Since we started with a uniform distribution and select the particles based on the relative values gathered from the Gaussian, the new distribution will nearly exactly match the Gaussian.</p>
+
+<p>Press the "Run" button and watch the particle distribution change over time. It will fluctuate around the likelihood function, but will not deviate much.</p>
+
+<p>The z<sub>&mu;</sub> slider changes the mean of the likelihood function. z is used as a variable to represent the observation. Drag the slider back and forth and watch the particle filter follow. Try dragging the slider both slowly and quickly.</p>
+
+<p>The z<sub>&sigma;</sub> slider changes the standard deviation of the likelihood function. When you make the standard deviation very small, the particle filter still bleeds outside of it significantly. This is due to the error added after each resampling period.
+ The smaller the standard deviation, the more confidence we are putting in the system observations. Play with the observation error slider and watch how the filter responds.</p>
+
+<p>z<sub>&mu;</sub> will be determined by the state of your system and how you observe it, but depending on how you define your likelihood function, z<sub>&sigma;</sub> may be a parameter that you can tune to make your system work better. In fact, it was this parameter
+ that Dieter Fox helped me tune to a very large number that made my FastSLAM implementation actually work.</p>
+
+<p>Notice that when z<sub>&sigma;</sub> is large, the filter does not look as smooth. We can change that with the N slider. N changes the number of particles in the filter. Some applications dynamically adapt the filter size to effectively represent their system.
+ Extra particles use computation time without giving good results. Too few particles can cause the system to lose important state information.</p>
+
+<p><b>Experiment 2: Resampling Error</b><br>
+The x<sub>&omega;</sub> slider tells the particle filter how much process error to add to each particle after resampling. The added error prevents too many particles from sitting on the same point and allows the filter to explore new points. This implementation only adds error to particles that are duplicated during resampling. </p>
+
+<p>Set z<sub>&sigma;</sub> to 0.50 and drag x<sub>&omega;</sub> back and forth to see how the distribution changes. The width of the distribution is more dependent on this parameter than it is on the likelihood function confidence. This is because each resampling update narrows the distribution towards the likelihood mean. With no process error, the particle distribution would converge to the observation mean. The variance of the likelihood function only determines how quickly it converges. x<sub>&sigma;</sub> provides pressure  that prevents the system from converging. </p>
+
+<p>x<sub>&omega;</sub> serves another important purpose. Set x<sub>&omega;</sub> to zero and run until there is only one bar in the histogram. Now increase z<sub>&sigma;</sub> to 30. The histogram does not adapt because there are only a few particle values from which to select. Very slowly increase x<sub>&omega;</sub> and watch the filter adapt. You can pause the particle filter if you want while you set the process error. Repeat this experiment a couple times with different values for the process error.</p>
+
+<p>x<sub>&omega;</sub> is another parameter that will need to be tuned to your specific application.</p>
+
+<p><b>Experiment 3: Likelihood Error and Process Error</b><br>
+Set the following parameters:<br>
+z<sub>&mu;</sub>=-10.0<br>
+z<sub>&sigma;</sub>=3.00<br>
+x<sub>&omega;</sub>=1.00<br></p>
+
+<p>Run the filter until it matches the likelihood function. Now pause the filter and move z<sub>&mu;</sub> to +10.0. Press Update a few times and watch the filter slide right over to the peak. Our likelihood function is perfect with no local maxima. Even though the values are very small where the filter started, the function provides a very nice slope on which the filter can hill-climb. When you design your own likelihood function, it probably will not be a perfectly smooth and continuous. It is worthwhile seeing what happens when small errors are introduced. </p>
+
+<p>The z<sub>&omega;</sub> slider sets likelihood error. Pause the system and set z<sub>&omega;</sub> to 0.01. Set z<sub>&mu;</sub> back to -10.0 and run the system. The filter slowly expands as it searches the space for a likely state. The rate at which the filter expands is determined by the process noise z<sub>&omega;</sub>. When the particles in the filter leave the tail of the bell curve, the entire filter suddenly jumps to model the distribution. You may want to watch this with the Update button to see how quickly it really happens. </p>
+
+<p>Try increasing the likelihood error even more to watch how the filter behavior changes (it doesn't change much).</p>
+
+<p><b>Experiment 4: Bimodal distributions</b><br>
+Everything we have done to this point could also have been done by directly modeling the system state with a Gaussian and using update equations for a Kalman filter. Particle filters have another property that make them particularly well suited for robot localization: they can conform to any distribution shape. Imagine a robot whose observations lead it to believe it could be in one of two or three places. Using a Kalman filter, you would need special code to detect bi- and tri-model distributions and use the appropriate number of Gaussians. The particle filter gives this to you for free (as long as you have enough particles).</p>
+
+<p>Set the following parameters and run the system until it stabilizes:<br>
+z<sub>&mu;</sub>=0.00<br>
+z<sub>&sigma;</sub>=5.00<br>
+N=484<br>
+x<sub>&omega;</sub>=0.01<br>
+x<sub>&omega;</sub>=3.00<br></p>
+
+<p>While the system is running, set the Strength function to f<sub>2</sub> and slowly drag z<sub>&mu;</sub> to 8.00. If you are a little lucky the filter distribution will be split between two peaks. That distribution will probably stick around, but there is a chance that one of the peaks will lose its representation through the luck of the draw.</p>
+
+<p>f<sub>3</sub> is not so nice. Use the mean slider to massage the filter until both peaks are well represented. Pause the system and select f<sub>3</sub>. Notice that the peak on the left is slightly lower than the peak on the right. This slight bias is going to cause the particles in the right peak to be selected more and will eventually deplete the left peak of all representation. Run the system to watch this happen.</p>
+
+<p>Once one peak is gone, you can use the mean slider to swap the positions of the two peaks. If the peaks are too far apart, and the process noise too low, the distribution will not rediscover the lost peak even if it is a better choice.</p>
+
+<p>Imagine the problems this might cause in robot localization. A robot might have two theories on its location. One of the theories might currently be stronger than the other, but not by a large amount. The robot sits still and looks at its static surroundings and ponders its position. At each time step it becomes more and more confident that it is in the slightly more likely place. In time it forgets the second hypothesis even though it has received no new information. This problem leads to an important variant in the resampling method. </p>
+
+<p>A particle filter can be adjusted so that it attempts to model the likelihood distribution and does not attempt to converge to the maximum value of the likelihood function. Once the filter is accurately modeling the likelihood function, we want to resample from it uniformly. When the likelihood function changes, we want to increase the filter representation in places that became more likely and decrease the filter representation in places that became less likely. Accomplishing this is simple. Instead of using the likelihood function as the particle strength directly, we calculate the strength by dividing the current likelihood of the particle by the previous likelihood of the function. This results in a resampling that will not cause the filter to forget slightly less probably hypothesis until there is extra data discounting them. </p>
+
+<p>But this resampling method has its own problems. </p>
+
+<p><b>Experiment 5: Ratio Sampling</b><br>
+Before turning the "Ratio Selection" checkbox on, set the particle filter so that it covers the bimodal distribution for f<sub>2</sub>. Set x<sub>&omega;</sub> to 1.0. Run the filter.</p>
+
+<p>The bimodal filter distribution should be more stable than it is without ratio sampling (although I have not done empirical tests to verify this). Switch to f<sub>3</sub>. Ratio sampling helps to prevent the slightly more likely hypothesis from dominating the hypothesis space. </p>
+
+<p>With the a well represented bimodal distribution and the peaks as far apart as possible, increase x<sub>&omega;</sub> to 4.0. The bimodal distribution will become less stable. The ratio selection depends on the previous likelihood of the particle. You could take each particle and plot its state against its last likelihood value to show a graph of the likelihood function. Except that the previous likelihood value is not changed when the process error is added to the filter. So the accuracy of the selection strength value depends on how similar the likelihood function is between the original state estimate and the state estimate with process error. As long as the likelihood function is well shaped, smaller values of x<sub>&omega;</sub> will cause the ratio selection to be more accurate, but small values of x<sub>&omega;</sub> make it more difficult for the filter to evenly cover the distribution area and increase the search space when a primary hypothesis is lost.</p>
+
+<p>From a good bimodal distribution, set z<sub>&omega;</sub> to 0.02 and switch to f<sub>1</sub>. If the distribution at the lost peak is not immediately destroyed, it may take some time for the distribution to forget the missing hypothesis. The noise in the likelihood function allows some particles to switch between unlikely and slightly less unlikely, but at that small magnitudes a small change can result in a large selection ratio.</p>
+
+<p>Turn off ratio sampling, select f<sub>1</sub> and center the likelihood function. Run the filter until you have a good representation. Set the process error to a small value like 1.0. Stop the filter, turn on ratio sampling, and move z<sub>&mu;</sub> so that it partially overlaps the filter distribution. Run. </p>
+
+<p>Notice that the filter distribution does not center itself quickly on the likelihood function. Once the filter gets close enough to the desired representation, there is little selective pressure to push it to correct all of the way. There are still particles representing the mean value, but it is not where the bulk of the particles are. </p>
+
+<p>It was my subjective experience that FastSLAM worked better with ration sampling. It was also my interpretation of Montemerlo's paper that he used ratio sampling in his original FastSLAM implementation (although he does not use that name). Most descriptions of particle filters that I have seen do not include the ratio sampling technique.</p>
+
+<p><b>Experiment 5: Nongaussianity</b><br>
+I mentioned above that particle filters have a greater range of representation than a simple Gaussian model. f<sub>4</sub> is a stepwise function. The discontinuous nature of this function suggests that ratio sampling might do a poor job of representing this distribution. In fact, both sampling methods tend to look like Gaussians under this likelihood function. I believe the reason for this can be explained by the
+<a href="http://en.wikipedia.org/wiki/Central_Limit_Theorem">central limit theorem</a>. </p>
+
+<p>The central limit theorem states a distribution consisting of sum of many independent random values will tend towards a Gaussian distribution. The process noise added at each step causes the filter to represent the uniform areas of f<sub>4</sub> as a Gaussian.</p>
+
+<p><b>Experiment 6: Adaptive Filter Sizes</b><br>
+Play with the number of particles while the filter is representing different distributions. The filter works best when it accurately represents the likelihood distribution. Narrower likelihoods (which represent more accurate world models and sensors) need fewer particles than wider distributions. Bimodal distributions need more particles than unimodal distributions. Dieter Fox has used 
+<a href="http://www.cs.washington.edu/ai/Mobile_Robotics/projects/mcl/#_KLD-sampling:_Adaptive_particle_fil">
+KLD-sampling</a> to adapt the particle counts both for sensor accuracy and the number of currently valid state hypothesis.</p>
+
+<p>In all honesty, I was never quite able to understand how KLD-sampling works. There may be other ways to adapt the particle filter size. A very simple method might require a minimum density of particles within an area of the space. One could use a histogram
+ to count particles in different bins during resampling and stop the resampling process when one of the bins reaches a certain amount. This method would not automatically adapt to sensor or world model error and would require manual tuning.</p>
+
+<p>This is the end of this tutorial. The source code for this applet is available below.</p>
+<HR>
+<p><a href="pfdemo-src.jar">Source Code</a><br></p>
+<hr>
+<a href="http://oursland.net/">Root</a>
+</body>
+</html>

@@ -1,0 +1,517 @@
+﻿<!DOCTYPE html>
+<html 
+    xmlns="http://www.w3.org/2000/svg" 
+    xmlns:xlink="http://www.w3.org/1999/xlink"
+    >
+<head>
+    <title>Math Exercises</title>
+    <style>
+        .levelButton
+        {
+        	border-width:4px;
+        	border-style:outset;
+        	display:inline-block;
+        	width:60px;
+        	height:60px;
+        	text-align:center;
+        	vertical-align:middle;
+        	cursor: pointer;
+        }
+    </style>
+    <svg>
+	    <defs>
+		    <g id="shape">
+			    <circle r=".2in" fill="white" stroke="black" />
+		    </g>
+            <g id="group1" >
+              <rect x="-.25in" y="-.25in" width="0.5in" height=".5in" fill="red" stroke="black" stroke-width="1" />
+              <use x="+0.00in" y="0" xlink:href="#shape" />
+            </g>
+            <g id="group2" >
+              <rect x="-.5in" y="-.25in" width="1in" height=".5in" fill="orange" stroke="black" stroke-width="1" />
+              <use x="-.25in" y="0" xlink:href="#shape" />
+              <use x="+.25in" y="0" xlink:href="#shape" />
+            </g>
+            <g id="group3" >
+              <rect x="-.75in" y="-.25in" width="1.5in" height=".5in" fill="yellow" stroke="black" stroke-width="1" />
+              <use x="-0.50in" y="0" xlink:href="#shape" />
+              <use x="+0.00in" y="0" xlink:href="#shape" />
+              <use x="+0.50in" y="0" xlink:href="#shape" />
+            </g>
+            <g id="group4" >
+              <rect x="-1.00in" y="-.25in" width="2.0in" height=".5in" fill="green" stroke="black" stroke-width="1" />
+              <use x="-.75in" y="0" xlink:href="#shape" />
+              <use x="-.25in" y="0" xlink:href="#shape" />
+              <use x="+.25in" y="0" xlink:href="#shape" />
+              <use x="+.75in" y="0" xlink:href="#shape" />
+            </g>
+            <g id="group5" >
+              <rect x="-1.25in" y="-.25in" width="2.5in" height=".5in" fill="blue" stroke="black" stroke-width="1" />
+              <use x="-1.00in" y="0" xlink:href="#shape" />
+              <use x="-0.50in" y="0" xlink:href="#shape" />
+              <use x="+0.00in" y="0" xlink:href="#shape" />
+              <use x="+0.50in" y="0" xlink:href="#shape" />
+              <use x="+1.00in" y="0" xlink:href="#shape" />
+            </g>
+            <g id="group6" >
+              <rect x="-1.50in" y="-.25in" width="3.0in" height=".5in" fill="violet" stroke="black" stroke-width="1" />
+              <use x="-1.25in" y="0" xlink:href="#shape" />
+              <use x="-0.75in" y="0" xlink:href="#shape" />
+              <use x="-0.25in" y="0" xlink:href="#shape" />
+              <use x="+0.25in" y="0" xlink:href="#shape" />
+              <use x="+0.75in" y="0" xlink:href="#shape" />
+              <use x="+1.25in" y="0" xlink:href="#shape" />
+            </g>
+
+            <g id="group1x2" >
+              <use y="-0.25in" xlink:href="#group1" />
+              <use y="+0.25in" xlink:href="#group1" />
+            </g>
+            <g id="group2x2" >
+              <use y="-0.25in" xlink:href="#group2" />
+              <use y="+0.25in" xlink:href="#group2" />
+            </g>
+            <g id="group3x2" >
+              <use y="-0.25in" xlink:href="#group3" />
+              <use y="+0.25in" xlink:href="#group3" />
+            </g>
+            <g id="group4x2" >
+              <use y="-0.25in" xlink:href="#group4" />
+              <use y="+0.25in" xlink:href="#group4" />
+            </g>
+            <g id="group5x2" >
+              <use y="-0.25in" xlink:href="#group5" />
+              <use y="+0.25in" xlink:href="#group5" />
+            </g>
+            <g id="group6x2" >
+              <use y="-0.25in" xlink:href="#group6" />
+              <use y="+0.25in" xlink:href="#group6" />
+            </g>
+
+            <g id="group2x3" >
+              <use y="-0.5in" xlink:href="#group2" />
+              <use y="+0.0in" xlink:href="#group2" />
+              <use y="+0.5in" xlink:href="#group2" />
+            </g>
+            <g id="group3x3" >
+              <use y="-0.5in" xlink:href="#group3" />
+              <use y="+0.0in" xlink:href="#group3" />
+              <use y="+0.5in" xlink:href="#group3" />
+            </g>
+            <g id="group4x3" >
+              <use y="-0.5in" xlink:href="#group4" />
+              <use y="+0.0in" xlink:href="#group4" />
+              <use y="+0.5in" xlink:href="#group4" />
+            </g>
+
+            <g id="group2x4" >
+              <use y="-0.75in" xlink:href="#group2" />
+              <use y="-0.25in" xlink:href="#group2" />
+              <use y="+0.25in" xlink:href="#group2" />
+              <use y="+0.75in" xlink:href="#group2" />
+            </g>
+            <g id="group3x4" >
+              <use y="-0.75in" xlink:href="#group3" />
+              <use y="-0.25in" xlink:href="#group3" />
+              <use y="+0.25in" xlink:href="#group3" />
+              <use y="+0.75in" xlink:href="#group3" />
+            </g>
+
+            <g id="group2x5" >
+              <use y="-1.0in" xlink:href="#group2" />
+              <use y="-0.5in" xlink:href="#group2" />
+              <use y="+0.0in" xlink:href="#group2" />
+              <use y="+0.5in" xlink:href="#group2" />
+              <use y="+1.0in" xlink:href="#group2" />
+            </g>
+
+            <g id="group2x6" >
+              <use y="-1.25in" xlink:href="#group2" />
+              <use y="-0.75in" xlink:href="#group2" />
+              <use y="-0.25in" xlink:href="#group2" />
+              <use y="+0.25in" xlink:href="#group2" />
+              <use y="+0.75in" xlink:href="#group2" />
+              <use y="+1.25in" xlink:href="#group2" />
+            </g>
+
+            <g id="group1_2" >
+              <use y="-0.25in" xlink:href="#group1" />
+              <use y="+0.25in" xlink:href="#group2" />
+            </g>
+            <g id="group1_3" >
+              <use y="-0.25in" xlink:href="#group1" />
+              <use y="+0.25in" xlink:href="#group3" />
+            </g>
+            <g id="group1_4" >
+              <use y="-0.25in" xlink:href="#group1" />
+              <use y="+0.25in" xlink:href="#group4" />
+            </g>
+            <g id="group1_5" >
+              <use y="-0.25in" xlink:href="#group1" />
+              <use y="+0.25in" xlink:href="#group5" />
+            </g>
+            <g id="group1_6" >
+              <use y="-0.25in" xlink:href="#group1" />
+              <use y="+0.25in" xlink:href="#group6" />
+            </g>
+
+
+            <g id="group2_3" >
+              <use y="-0.25in" xlink:href="#group2" />
+              <use y="+0.25in" xlink:href="#group3" />
+            </g>
+            <g id="group2_4" >
+              <use y="-0.25in" xlink:href="#group2" />
+              <use y="+0.25in" xlink:href="#group4" />
+            </g>
+            <g id="group2_5" >
+              <use y="-0.25in" xlink:href="#group2" />
+              <use y="+0.25in" xlink:href="#group5" />
+            </g>
+            <g id="group2_6" >
+              <use y="-0.25in" xlink:href="#group2" />
+              <use y="+0.25in" xlink:href="#group6" />
+            </g>
+    
+            <g id="group3_4" >
+              <use y="-0.25in" xlink:href="#group3" />
+              <use y="+0.25in" xlink:href="#group4" />
+            </g>
+            <g id="group3_5" >
+              <use y="-0.25in" xlink:href="#group3" />
+              <use y="+0.25in" xlink:href="#group5" />
+            </g>
+            <g id="group3_6" >
+              <use y="-0.25in" xlink:href="#group3" />
+              <use y="+0.25in" xlink:href="#group6" />
+            </g>
+
+            <g id="group4_5" >
+              <use y="-0.25in" xlink:href="#group4" />
+              <use y="+0.25in" xlink:href="#group5" />
+            </g>
+            <g id="group4_6" >
+              <use y="-0.25in" xlink:href="#group4" />
+              <use y="+0.25in" xlink:href="#group6" />
+            </g>
+
+            <g id="group5_6" >
+              <use y="-0.25in" xlink:href="#group5" />
+              <use y="+0.25in" xlink:href="#group6" />
+            </g>
+
+            <g id="group1_2_3" >
+              <use y="-0.5in" xlink:href="#group1" />
+              <use y="+0.0in" xlink:href="#group2" />
+              <use y="+0.5in" xlink:href="#group3" />
+            </g>
+      
+            <g id="group1_2_4" >
+              <use y="-0.5in" xlink:href="#group1" />
+              <use y="+0.0in" xlink:href="#group2" />
+              <use y="+0.5in" xlink:href="#group4" />
+            </g>
+            <g id="group1_3_3" >
+              <use y="-0.5in" xlink:href="#group1" />
+              <use y="+0.0in" xlink:href="#group3" />
+              <use y="+0.5in" xlink:href="#group3" />
+            </g>
+
+            <g id="group1_2_5" >
+              <use y="-0.5in" xlink:href="#group1" />
+              <use y="+0.0in" xlink:href="#group2" />
+              <use y="+0.5in" xlink:href="#group5" />
+            </g>
+            <g id="group1_3_4" >
+              <use y="-0.5in" xlink:href="#group1" />
+              <use y="+0.0in" xlink:href="#group3" />
+              <use y="+0.5in" xlink:href="#group4" />
+            </g>
+
+            <g id="group1_3_5" >
+              <use y="-0.5in" xlink:href="#group1" />
+              <use y="+0.0in" xlink:href="#group3" />
+              <use y="+0.5in" xlink:href="#group5" />
+            </g>
+            <g id="group1_4_4" >
+              <use y="-0.5in" xlink:href="#group1" />
+              <use y="+0.0in" xlink:href="#group4" />
+              <use y="+0.5in" xlink:href="#group4" />
+            </g>
+            <g id="group2_3_4" >
+              <use y="-0.5in" xlink:href="#group2" />
+              <use y="+0.0in" xlink:href="#group3" />
+              <use y="+0.5in" xlink:href="#group4" />
+            </g>
+
+            <g id="group1_4_5" >
+              <use y="-0.5in" xlink:href="#group1" />
+              <use y="+0.0in" xlink:href="#group4" />
+              <use y="+0.5in" xlink:href="#group5" />
+            </g>
+            <g id="group2_4_4" >
+              <use y="-0.5in" xlink:href="#group2" />
+              <use y="+0.0in" xlink:href="#group4" />
+              <use y="+0.5in" xlink:href="#group4" />
+            </g>
+            <g id="group3_3_4" >
+              <use y="-0.5in" xlink:href="#group3" />
+              <use y="+0.0in" xlink:href="#group3" />
+              <use y="+0.5in" xlink:href="#group4" />
+            </g>
+
+            <g id="group1_5_5" >
+              <use y="-0.5in" xlink:href="#group1" />
+              <use y="+0.0in" xlink:href="#group5" />
+              <use y="+0.5in" xlink:href="#group5" />
+            </g>
+            <g id="group2_4_5" >
+              <use y="-0.5in" xlink:href="#group2" />
+              <use y="+0.0in" xlink:href="#group4" />
+              <use y="+0.5in" xlink:href="#group5" />
+            </g>
+            <g id="group3_3_5" >
+              <use y="-0.5in" xlink:href="#group3" />
+              <use y="+0.0in" xlink:href="#group3" />
+              <use y="+0.5in" xlink:href="#group5" />
+            </g>
+            <g id="group3_4_4" >
+              <use y="-0.5in" xlink:href="#group3" />
+              <use y="+0.0in" xlink:href="#group4" />
+              <use y="+0.5in" xlink:href="#group4" />
+            </g>
+
+            <g id="group2_5_5" >
+              <use y="-0.5in" xlink:href="#group2" />
+              <use y="+0.0in" xlink:href="#group5" />
+              <use y="+0.5in" xlink:href="#group5" />
+            </g>
+            <g id="group3_4_5" >
+              <use y="-0.5in" xlink:href="#group3" />
+              <use y="+0.0in" xlink:href="#group4" />
+              <use y="+0.5in" xlink:href="#group5" />
+            </g>
+        </defs>
+    </svg>
+    <script type="text/javascript">
+
+        var Set1 = [
+            { img: "group1",   ans: 1 },
+            { img: "group2",   ans: 2 },
+            { img: "group1x2", ans: 2 },
+            { img: "group3",   ans: 3 },
+            { img: "group1_2", ans: 3 },
+            { img: "group1_3", ans: 4 }
+        ];
+        var Set2 = [
+            { img: "group4",    ans: 4 },
+            { img: "group2x2",  ans: 4 },
+            { img: "group1_4",  ans: 5 },
+            { img: "group5",    ans: 5 },
+            { img: "group2_3",  ans: 5 },
+            { img: "group1_5",  ans: 6 },
+            { img: "group2_4",  ans: 6 },
+            { img: "group2_5",  ans: 7 },
+        ];
+        var Set3 = [
+            { img: "group6",    ans: 6 },
+            { img: "group1_6",  ans: 7 },
+            { img: "group3x2",  ans: 6 },
+            { img: "group2x3",  ans: 6 },
+            { img: "group2_6",  ans: 8 },
+            { img: "group3_4",  ans: 7 },
+            { img: "group3_5",  ans: 8 },
+            { img: "group3_6",  ans: 9 },
+            { img: "group4_5",  ans: 9 },
+            { img: "group4_6",  ans: 10 },
+            { img: "group5_6",  ans: 11 },
+        ];
+        var Set4 = [
+            { img: "group4x2",   ans: 8 },
+            { img: "group5x2",   ans: 10 },
+            { img: "group6x2",   ans: 12 },
+            { img: "group3x3",   ans: 9 },
+            { img: "group4x3",   ans: 12 },
+            { img: "group2x4",   ans: 8 },
+            { img: "group3x4",   ans: 12 },
+            { img: "group2x5",   ans: 10 },
+            { img: "group2x6",   ans: 12 },
+            { img: "group1_2_3", ans: 6 },
+            { img: "group1_2_4", ans: 7 },
+            { img: "group1_3_3", ans: 7 },
+        ];
+        var Set5 = [
+            { img: "group1_2_5", ans: 8 },
+            { img: "group1_3_4", ans: 8 },
+            { img: "group1_3_5", ans: 9 },
+            { img: "group1_4_4", ans: 9 },
+            { img: "group2_3_4", ans: 9 },
+            { img: "group1_4_5", ans: 10 },
+            { img: "group2_4_4", ans: 10},
+            { img: "group3_3_4", ans: 10 },
+            { img: "group1_5_5", ans: 11},
+            { img: "group2_4_5", ans: 11 },
+            { img: "group3_3_5", ans: 11 },
+            { img: "group3_4_4", ans: 11 },
+            { img: "group2_5_5", ans: 12 },
+            { img: "group3_4_5", ans: 12 }
+        ];
+
+        var problemSets = {
+            L1: Set1,
+            L2: Set2,
+            L3: Set3,
+            L4: Set4,
+            L5: Set5   
+        }
+
+        var currentActive = [];
+        var currentCorrect = [];
+        var currentIncorrect = [];
+
+        var currentProblem = null;
+
+        var currentLevelButton = null;
+
+        function shuffle(a) {
+            var src = [];
+            var dst = [];
+            src = src.concat(a);
+            while (src.length > 0) {
+                var rand = Math.floor(Math.random() * src.length);
+                dst.push(src[rand]);
+                src = src.slice(0, rand).concat(src.slice(rand+1));
+            }
+            return dst;
+        }
+
+        function levelSelect(nextLevelButton) {
+            if (currentLevelButton) {
+                currentLevelButton.style.borderStyle = "outset";
+                currentLevelButton.style.backgroundColor = "";
+            }
+            currentLevelButton = nextLevelButton;
+            if (nextLevelButton) {
+                nextLevelButton.style.borderStyle = "inset";
+                nextLevelButton.style.backgroundColor = "BlueViolet";
+            }
+            if (nextLevelButton) {
+                currentActive = [];
+                currentCorrect = [];
+                currentIncorrect = [];
+                var newSet = problemSets[nextLevelButton.id];
+                currentActive = currentActive.concat(newSet);
+                currentActive = shuffle(currentActive);
+                setCurrentProblem();
+            }
+        }
+
+        function setCurrentProblem() {
+            var problemImg = document.getElementById("problem");
+            var answerTxt = document.getElementById("answer");
+            if (currentActive.length > 0) {
+                currentProblem = currentActive[0];
+                currentActive = currentActive.slice(1);
+                var imgHref = "#" + currentProblem.img;
+                problemImg.href.baseVal = imgHref;
+                var newAnswerNode = document.createTextNode("" + currentProblem.ans);
+                answerTxt.replaceChild(newAnswerNode, answerTxt.firstChild);
+            } else {
+                problemImg.href.baseVal = "";
+            }
+        }
+        function doCorrect() {
+            currentCorrect.push(currentProblem);
+            if (currentActive.length > 0) {
+                setCurrentProblem();
+            } else if (currentIncorrect.length > 0) {
+                currentActive = currentIncorrect.concat(currentIncorrect);
+                currentIncorrect = [];
+                setCurrentProblem();
+            } else if (currentLevelButton.nextSibling && currentLevelButton.nextSibling.nextSibling) {
+                levelSelect(currentLevelButton.nextSibling.nextSibling);
+            } else {
+                levelSelect(currentLevelButton);
+            }
+        }
+        function doWrong() {
+            currentIncorrect.push(currentProblem);
+            if (currentActive.length > 0) {
+                setCurrentProblem();
+            } else if (currentCorrect == 0 && currentLevelButton.previousSibling && currentLevelButton.previousSibling.previousSibling) {
+                levelSelect(currentLevelButton.previousSibling.previousSibling);
+            } else if (currentIncorrect.length > 0) {
+                currentActive = currentIncorrect;
+                currentIncorrect = [];
+                currentCorrect = [];
+                setCurrentProblem();
+            } else if (currentLevelButton.nextSibling && currentLevelButton.nextSibling.nextSibling) {
+                levelSelect(currentLevelButton.nextSibling.nextSibling);
+            } else {
+                levelSelect(currentLevelButton);
+            }
+        }
+
+        function levelMouseClick(event) {
+            levelSelect(event.target);
+        }
+
+        function initLevelButtons() {
+            for (var i = 1; i <= 5; i++) {
+                var elem = document.getElementById("L" + i);
+                elem.onmousedown = levelMouseClick;
+            }
+            levelSelect(document.getElementById("L1"));
+        }
+
+        function showAnswer() {
+            var problemImg = document.getElementById("problem");
+            var answerTxt = document.getElementById("answer");
+            problemImg.style.display = "none";
+            answerTxt.style.display = "";
+        }
+        function showProblem() {
+            var problemImg = document.getElementById("problem");
+            var answerTxt = document.getElementById("answer");
+            problemImg.style.display = "";
+            answerTxt.style.display = "none";
+        }
+
+        function doLoad() {
+            initLevelButtons();
+        }
+    </script>
+</head>
+<body onload="doLoad();">
+    <div style="font-size:50px; text-align:center;">
+        Level: 
+        <span id="L1" class="levelButton">1</span>
+        <span id="L2" class="levelButton">2</span>
+        <span id="L3" class="levelButton">3</span>
+        <span id="L4" class="levelButton">4</span>
+        <span id="L5" class="levelButton">5</span>
+    </div>
+
+
+    <div style="text-align:center;">
+        <svg
+            id="svg"
+	        preserveAspectRatio="xMidYMid" 
+	        width="5.5in" height="3.5in" 
+            onMouseEnter="showAnswer();"
+            onMouseLeave="showProblem();"
+            >
+            <use id="problem" x="2.75in" y="1.75in" xlink:href="" />
+            <text id="answer" x="2.75in" y="2.75in" text-anchor="middle" style="display:none" font-size="3.5in">Foo</text>
+        </svg>
+    </div>
+    <div style="text-align:center;">
+        <button width="120px" height="120px" onclick="doCorrect();" >
+            <img width="120px" height="120px" src="Check_mark.svg" alt="Correct" />
+        </button>
+        <button width="120px" height="120px" onclick="doWrong();" >
+            <img width="120px" height="120px" src="X_mark.svg" alt="Wrong" />
+        </button>
+    </div>
+</body>
+</html>

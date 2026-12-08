@@ -1,0 +1,383 @@
+<!doctype html>
+
+<html lang="en">
+
+<head>
+    <!-- <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1"> -->
+
+    <title>Fretboard Note Practice</title>
+    <!-- <meta name="description" content="A simple HTML5 Template for new projects.">
+  <meta name="author" content="SitePoint"> -->
+
+    <!-- <meta property="og:title" content="A Basic HTML5 Template">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://www.sitepoint.com/a-basic-html5-template/">
+  <meta property="og:description" content="A simple HTML5 Template for new projects.">
+  <meta property="og:image" content="image.png"> -->
+
+    <!-- <link rel="icon" href="/favicon.ico">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png"> -->
+
+    <!-- <link rel="stylesheet" href="css/styles.css?v=1.0"> -->
+    <style>
+        .boxed {
+            border-style: solid;
+            margin-bottom: 15px;
+        }
+
+        .bigtext {
+            font-size: 64px;
+        }
+
+        .dyntext {
+            font-weight: bold;
+        }
+
+        .centered {
+            text-align: center;
+        }
+
+        .string1st {
+            color: #750675;
+            font-size: 64px;
+            font-weight: bold;
+        }
+        .string2nd {
+            color: #188018;
+            font-size: 64px;
+            font-weight: bold;
+        }
+        .string3rd {
+            color: #cc6e03;
+            font-size: 64px;
+            font-weight: bold;
+        }
+        .string4th {
+            color: #0000B0;
+            font-size: 64px;
+            font-weight: bold;
+        }
+        .string5th {
+            color: #dada18;
+            font-size: 64px;
+            font-weight: bold;
+        }
+        .string6th {
+            color: #ee1414;
+            font-size: 64px;
+            font-weight: bold;
+        }
+    </style>
+
+</head>
+
+
+<body>
+    <h1 class="centered">Fretboard Note Practice</h1>
+
+    <div class="boxed">
+        <div><input id="input-beatsPerMin" type="text" value="60" size="3" onfocusout="doReset()"> Beats per Minute</div>
+        <div><input id="input-beatsPerSegment" type="text" value="90" size="3" onfocusout="doReset()"> Beats per String</div>
+        <!-- <div>
+            <input id="input-scale-natural" type="radio" name="scale-type" value="Natural" checked>
+            <label for="input-scale-natural">Natural</label>
+        </div>
+        <div>
+            <input id="input-scale-chromatic" type="radio" name="scale-type" value="Chromatic">
+            <label for="input-scale-chromatic">Chromatic</label>
+        </div> -->
+        <div>
+            <button id="button-begin" onclick="doBegin()">Begin</button>
+            <button id="button-pause" onclick="doPause()">Pause</button>
+            <button id="button-reset" onclick="doReset()">Reset</button>
+        </div>
+    </div>
+
+    <div class="boxed">
+        <div><span id="time-segment" class="dyntext">01:30</span> segment / practice <span id="time-practice"
+                class="dyntext">15:00</span></div>
+        <div>Segment: <span id="time-segment-name" class="dyntext"></span></div>
+        <div>
+            <input id="segment0" type="radio" name="select-segment" value="0" onclick="doUiSegmentChange(event)" checked>
+            <label for="segment0">1</label>
+
+            <input id="segment1" type="radio" name="select-segment" value="1" onclick="doUiSegmentChange(event)">
+            <label for="segment1">2</label>
+
+            <input id="segment2" type="radio" name="select-segment" value="2" onclick="doUiSegmentChange(event)">
+            <label for="segment2">1, 2</label>
+
+            <input id="segment3" type="radio" name="select-segment" value="3" onclick="doUiSegmentChange(event)">
+            <label for="segment3">3</label>
+
+            <input id="segment4" type="radio" name="select-segment" value="4" onclick="doUiSegmentChange(event)">
+            <label for="segment4">2, 3</label>
+
+            <input id="segment5" type="radio" name="select-segment" value="5" onclick="doUiSegmentChange(event)">
+            <label for="segment5">4</label>
+
+            <input id="segment6" type="radio" name="select-segment" value="6" onclick="doUiSegmentChange(event)">
+            <label for="segment6">3, 4</label>
+
+            <input id="segment7" type="radio" name="select-segment" value="7" onclick="doUiSegmentChange(event)">
+            <label for="segment7">5</label>
+
+            <input id="segment8" type="radio" name="select-segment" value="8" onclick="doUiSegmentChange(event)">
+            <label for="segment8">4, 5</label>
+
+            <input id="segment9" type="radio" name="select-segment" value="9" onclick="doUiSegmentChange(event)">
+            <label for="segment9">6</label>
+
+            <input id="segment10" type="radio" name="select-segment" value="10" onclick="doUiSegmentChange(event)">
+            <label for="segment10">5, 6</label>
+        </div>
+
+    </div>
+    <div class="boxed bigtext">
+        <div>Note: <span id="play-note" class="dyntext"></span></div>
+        <div>String: <span id="play-string" class="dyntext"></span></div>
+    </div>
+    <div class="boxed">
+        Next
+        <div id="next-note-0" class="dyntext centered"></div>
+        <div id="next-note-1" class="dyntext centered"></div>
+        <div id="next-note-2" class="dyntext centered"></div>
+        <div id="next-note-3" class="dyntext centered"></div>
+    </div>
+
+    <!-- 
+    time-practice
+    time-segment
+    time-segment
+    play-note
+    play-string
+    input-beatsPerMin
+    input-scale-natural
+    input-scale-chromatic
+    button-begin
+    button-pause
+    button-reset
+
+    Segments
+        1   90
+        2   
+        12  
+        3   
+        23  
+        4   
+        34  
+        5   
+        45  
+        6   
+        56  
+ -->
+    <script type="application/javascript">
+        // TODO: Display current segment
+        var kSegmentNameList = ["1", "2", "1, 2", "3", "2, 3", "4", "3, 4", "5", "4, 5", "6", "5, 6"];
+        var kNaturalNameList = ["A", "B", "C", "D", "E", "F", "G"];
+        var kStringNameList = [["1st"], ["2nd"], ["1st", "2nd"], ["3rd"], ["2nd", "3rd"], ["4th"], ["3rd", "4th"], ["5th"], ["4th", "5th"], ["6th"], ["5th", "6th"]];
+        var kNoteDefault = { noteText: "", stringText: "" };
+        var kBeatsPerMinDefault = 60;
+        var kBeatsPerSegmentDefault = 90;
+        var delay = 60000 / kBeatsPerMinDefault;
+
+        function getUiNumber(id, defaultNum) {
+            var txt = document.getElementById(id).value;
+            var num = parseInt(txt);
+            if (isNaN(num)) {
+                num = defaultNum;
+            }
+            return num;
+        }
+
+        function beatsPerMin() {
+            return getUiNumber("input-beatsPerMin", kBeatsPerMinDefault);
+        }
+
+        function beatsPerSegment() {
+            return getUiNumber("input-beatsPerSegment", kBeatsPerSegmentDefault);
+        }
+
+        function secondsPerSegment() {
+            return 60 * beatsPerSegment() / beatsPerMin();
+        }
+
+        function remainingSecondsInPractice() {
+            var segmentsRemaining = kSegmentNameList.length - currentSegmentIndex_;
+            return Math.ceil(currentSegmentTime_ + segmentsRemaining * secondsPerSegment());
+        }
+
+        var currentSegmentTime_ = Math.ceil(secondsPerSegment()); // seconds per segment
+        var currentSegmentIndex_ = 0;
+        var currentSegmentBeat_ = beatsPerSegment();
+
+        var totalTime = kSegmentNameList.length * currentSegmentBeat_; // seconds of total practice
+
+        var timerSeconds_ = null;
+        var timerBeats_ = null;
+        var currentNote_ = kNoteDefault;
+        var nextNoteList_ = [];
+
+
+        function pad2(num) {
+            var str = "" + Math.floor(num);
+            while (str.length < 2) {
+                str = "0" + str;
+            }
+            return str;
+        }
+
+        function selectNoteAndString(noteList, atBeat) {
+            // get note display
+            var segmentIndex = currentSegmentIndex_;
+            while (atBeat < 0) {
+                atBeat = atBeat + beatsPerSegment();
+                segmentIndex++;
+            }
+            segmentIndex = Math.max(segmentIndex, 0);
+            segmentIndex = Math.min(segmentIndex, kStringNameList.length - 1);
+            var segmentNameText = kSegmentNameList[segmentIndex];
+            var noteText = noteList[Math.floor(Math.random() * noteList.length)];
+            var segmentStringNames = kStringNameList[segmentIndex];
+            var stringText = segmentStringNames[Math.floor(Math.random() * segmentStringNames.length)];
+            return { noteText: noteText, stringText: stringText };
+        }
+
+        function updateNoteAndString(noteList, atBeat) {
+            var last = nextNoteList_.length > 0 ? nextNoteList_[nextNoteList_.length - 1] : kNoteDefault;
+            while (nextNoteList_.length < 5 && (currentSegmentIndex_ < kSegmentNameList.length - 1 || nextNoteList_.length < atBeat)) {
+                var select = selectNoteAndString(kNaturalNameList, atBeat - nextNoteList_.length);
+                while (select.noteText == last.noteText && select.stringText == last.stringText) {
+                    select = selectNoteAndString(kNaturalNameList, atBeat - nextNoteList_.length);
+                }
+                nextNoteList_.push(select);
+            }
+            currentNote_ = nextNoteList_.shift();
+            if (!currentNote_) {
+                currentNote_ = kNoteDefault
+            }
+        }
+
+        function updateTimeUI() {
+            var timePractice = remainingSecondsInPractice();
+            var timeSegment = currentSegmentTime_;
+            var timePracticeText = pad2(timePractice / 60) + ":" + pad2(timePractice % 60);
+            var timeSegmentText = pad2(timeSegment / 60) + ":" + pad2(timeSegment % 60);
+
+            document.getElementById("time-practice").innerHTML = timePracticeText;
+            document.getElementById("time-segment").innerHTML = timeSegmentText;
+        }
+
+        function updatePlayUI() {
+            document.getElementById("time-segment-name").innerHTML = kSegmentNameList[currentSegmentIndex_];
+            document.getElementById("segment"+currentSegmentIndex_).checked = true;
+            document.getElementById("play-note").innerHTML = currentNote_.noteText;
+            document.getElementById("play-string").innerHTML = currentNote_.stringText;
+            document.getElementById("play-note").className = "string" + currentNote_.stringText;
+            document.getElementById("play-string").className = "string" + currentNote_.stringText;
+        }
+
+        function updateNextUI() {
+            document.getElementById("next-note-0").innerHTML = "- / -";
+            document.getElementById("next-note-1").innerHTML = "- / -";
+            document.getElementById("next-note-2").innerHTML = "- / -";
+            document.getElementById("next-note-3").innerHTML = "- / -";
+            if (nextNoteList_.length > 0) {
+                document.getElementById("next-note-0").innerHTML = nextNoteList_[0].noteText + " / " + nextNoteList_[0].stringText;
+            }
+            if (nextNoteList_.length > 1) {
+                document.getElementById("next-note-1").innerHTML = nextNoteList_[1].noteText + " / " + nextNoteList_[1].stringText;
+            }
+            if (nextNoteList_.length > 2) {
+                document.getElementById("next-note-2").innerHTML = nextNoteList_[2].noteText + " / " + nextNoteList_[2].stringText;
+            }
+            if (nextNoteList_.length > 3) {
+                document.getElementById("next-note-3").innerHTML = nextNoteList_[3].noteText + " / " + nextNoteList_[3].stringText;
+            }
+        }
+
+        function doUiSegmentChange(event) {
+            console.log(event, event.target.value, event.target.checked);
+            if (event.target.checked) {
+                currentSegmentIndex_ = parseInt(event.target.value);
+                if (!currentSegmentIndex_) {
+                    currentSegmentIndex_ = 0;
+                }
+            }
+        }
+
+        function doTimerSeconds() {
+            // stop if time runs out
+            if (remainingSecondsInPractice() <= 0) {
+                return;
+            }
+            if (currentSegmentTime_ > 0) {
+                currentSegmentTime_ = currentSegmentTime_ - 1;
+            }
+
+            updateTimeUI();
+
+            // console.log("doTimerSeconds() @ " + timePracticeText + " - " + timeSegmentText);
+        }
+
+        function doTimerBeats() {
+            if (currentSegmentBeat_ <= 0) {
+                currentSegmentTime_ = secondsPerSegment();
+                currentSegmentBeat_ = beatsPerSegment();
+                currentSegmentIndex_ = currentSegmentIndex_ + 1;
+            }
+            if (currentSegmentIndex_ >= kSegmentNameList.length) {
+                doReset();
+                return;
+            }            
+            currentSegmentBeat_ = currentSegmentBeat_ - 1;
+
+            updateNoteAndString(kNaturalNameList, currentSegmentBeat_);
+            updatePlayUI();
+            updateNextUI();
+        }
+
+        function doBegin() {
+            var bpm = beatsPerMin(); // beats per minute
+            var bpg = beatsPerSegment(); // beats per practice segment
+            var msecPerBeat = Math.floor(1000 * 60 / bpm);
+
+            if (timerSeconds_ == null) {
+                timerSeconds_ = setInterval(doTimerSeconds, 1000);
+            }
+            if (timerBeats_ == null) {
+                timerBeats_ = setInterval(doTimerBeats, msecPerBeat);
+            }
+       }
+        function doPause() {
+            if (timerSeconds_ != null) {
+                clearInterval(timerSeconds_);
+                timerSeconds_ = null;
+            }
+            if (timerBeats_ != null) {
+                clearInterval(timerBeats_);
+                timerBeats_ = null;
+            }
+            updateTimeUI();
+            updatePlayUI();
+
+        }
+        function doReset() {
+            doPause();
+            currentSegmentTime_ = Math.ceil(secondsPerSegment());
+            currentSegmentBeat_ = beatsPerSegment();
+            currentSegmentIndex_ = 0;
+            currentNote_ = { noteText: "", stringText: "" };
+            nextNoteList_ = []
+            updateTimeUI();
+            updatePlayUI();
+            updateNextUI();
+        }
+
+        updateNextUI();
+    </script>
+</body>
+
+</html>
