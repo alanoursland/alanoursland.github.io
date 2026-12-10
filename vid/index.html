@@ -1,0 +1,198 @@
+<HTML>
+<HEAD>
+<TITLE>ViD Source Code Editor</TITLE>
+</HEAD>
+<script type="text/javascript"><!--
+google_ad_client = "pub-6452059788192227";
+google_ad_width = 728;
+google_ad_height = 90;
+google_ad_format = "728x90_as";
+google_ad_type = "text";
+google_ad_channel ="8440106669";
+google_color_border = "2D5893";
+google_color_bg = "99AACC";
+google_color_link = "000000";
+google_color_url = "000099";
+google_color_text = "003366";
+//--></script>
+<script type="text/javascript"
+  src="http://pagead2.googlesyndication.com/pagead/show_ads.js">
+</script>
+
+
+<H1>ViD Source Code Editor</H1>
+<HR>
+
+
+	<OBJECT classid="clsid:8AD9C840-044E-11D1-B3E9-00805F499D93"
+		codebase="http://java.sun.com/products/plugin/1.3.1/jinstall-131-win32.cab#Version=1,3,1,0"
+		width="100%" height="400" align="baseline" >
+		<PARAM NAME="code" VALUE="ViDApplet">
+		<PARAM NAME="codebase" VALUE=".">
+		<PARAM NAME="archive" VALUE="vid.jar">
+		<PARAM NAME="type" VALUE="application/x-java-applet;version=1.3">
+			No Java 2 SDK, Standard Edition v 1.3.1 support for APPLET!!
+		<COMMENT>
+		<EMBED type="application/x-java-applet;version=1.3.1"
+					  CODE="ViDApplet"
+					  CODEBASE = "."
+					  ARCHIVE = "vid.jar"
+					  WIDTH = 100%
+					  HEIGHT = 400
+					  pluginspage="http://java.sun.com/products/plugin/1.3.1/plugin-install.html">
+		<NOEMBED>alt="No Java 2 SDK, Standard Edition v 1.3.1 support for APPLET!!</NOEMBED>
+		</EMBED></COMMENT>
+	</OBJECT>
+<BR>
+<A HREF="vid.jar">Jar File</a><BR>
+<A HREF="gvid.zip">Source Code</a>
+<HR>
+<h2>ViD Introduction</h2>
+This is the LGPL release for an editor I wrote to edit source code. I got 
+tired of leaving my favorite editor when I developed on non-Windows systems, so 
+I took my favorite features from other editors and built this one. The jar file
+contains an application. To run it, use the command:
+<UL>
+java -cp vid.jar ViD
+</UL>
+I recommend using JDK1.3.1 for full functionality (including drag-and-drop 
+support). The software is still in Beta mode. There is a lot of application 
+boiler plate as well as optimizing that I need to add. There are still some
+features missing as well.
+<P>
+<h2>Licensing</h2>
+ViD is released under the Lesser Gnu Public License. More information can be found 
+<a href="http://www.gnu.org/copyleft/lesser.html">here</a>.
+<h2>Features</h2>
+<i><h4>Notes on applet interaction</h4>
+It seems that applets do not allow access to the system clipboard. This means
+that cut, copy, paste, and drag-and-drop, features will not work in the applet.
+<ul>
+<h3>Mouse Interaction</h3>
+    <li>Left mouse click positions the cursor.
+    <li>Left mouse drag selects text.
+    <li>Left mouse double click selects the word at the cursor position.
+    <li>Left mouse drag while holding CONTROL selects words.
+    <li>Left mouse double click and drag selects words.
+    <li>Left mouse drag while holding ALT selects a column based block of text.
+    <li>Left mouse click while holding ALT extends the selection of a column based block of text.
+    <li>Left mouse click or drag in left edit bar selects lines of text.
+    <li>Dragging to the edge of the screen scrolls the screen.
+    <li>Selected text can be dragged and dropped between windows and other applications.
+    <li>The APPLICATION version only supports drag and drop of files to edit the files.
+    <li>Text windows can be split using the split bars at the left and top of the scrollbars.
+</ul>
+<ul>
+<h3>Keyboard Interaction</h3>
+		<li>LEFT                moves cursor left one character.
+		<li>CTRL-LEFT           moves cursor left one word.
+		<li>CTRL-ALT-LEFT       moves cursor left one sentence.
+		<li>ALT-LEFT            scrolls window left one character.
+		<li>SHIFT-LEFT          extends selection left one character.
+		<li>CTRL-SHIFT-LEFT     extends selection right one character.
+
+		<li>HOME					Moves cursor to start or first non-whitespace character of line 
+		<li>ALT-HOME 				Moves cursor to the left hand edge of the screen.
+		<li>CTRL-HOME				Moves cursor to the start of the file.
+		<li>CTRL-ALT-HOME			Each time moves to the next home level (line, screen, file)
+		<li>SHIFT-HOME				Extends the selection to the beginning of the line
+		<li>CTRL-SHIFT-HOME			Extends the selection to the beginning of the file.
+				
+		<li>CTRL-BACK_QUOTE			Moves to the next indention level
+		<li>CTRL-SHIFT-BACK_QUOTE	Swaps the beginning and end of the current selection
+				
+		<li>RIGHT                   moves cursor right one character.
+		<li>CTRL-RIGHT 				moves cursor right one word.
+		<li>CTRL-ALT-RIGHT			moves cursor right one sentence.
+		<li>ALT-RIGHT 				scrolls window right one character.
+		<li>SHIFT-RIGHT 			extends selection right one character.
+		<li>CTRL-SHIFT-RIGHT 		extends selection right one character.
+				
+		<li>END 					Moves the cursor to the end of the line
+		<li>ALT-END 				Moves cursor to the right hand edge of the screen.
+		<li>CTRL-END 				Moves cursor to the end of the file.
+		<li>CTRL-ALT-END 			Each time moves to the next end level (line, screen, file)
+		<li>CTRL-SHIFT-END 			Extends the selection to the end of the file.
+		<li>SHIFT-END 				Extends the selection to the end of the line
+				
+		<li>UP 					    Moves the cursor up one line
+		<li>CTRL-UP 				Moves the cursor to the previous paragraph.
+		<li>ALT-UP 					Scrolls the window up one line.
+		<li>SHIFT-UP 				Extends the selection up one line
+				
+		<li>PAGE_UP 				Moves the cursor up one page
+		<li>ALT-PAGE_UP 			Moves the cursor to the beginning of the screen.
+		<li>CTRL-PAGE_UP 			Scrolls the page so that the cursor is on the bottom.
+		<li>SHIFT-PAGE_UP			Extends the selection up one page.                      
+				
+		<li>DOWN					Moves the cursor down one line
+		<li>CTRL-DOWN				Moves the cursor to the next paragraph.
+		<li>ALT-DOWN 				Scrolls the window down one line.
+		<li>SHIFT-DOWN				Extends the selection down one line.    
+				
+		<li>PAGE_DOWN				Moves the cursor down one page
+		<li>ALT-PAGE_DOWN			Moves the cursor to the end of the screen.
+		<li>CTRL-PAGE_DOWN			Scrolls the page so that the cursor is on the top.
+		<li>SHIFT-PAGE_DOWN		    Extends the selection down one page.                      
+				
+		<li>CTRL-PERIOD				Scrolls the window so the cursor is in the center.
+				
+		<li>INSERT 				    Toggles insert and overwrite mode.
+				
+		<li>CTRL-SHIFT-BACK_SLASH	Selects the current paragraph
+				
+		<li>CTRL-SHIFT-8 			Toggles if symbols are shown for whitespace characters
+				
+		<li>CTRL-A					Selects the entire file
+				
+		<li>CTRL-U					Makes the selection lowercase.
+		<li>CTRL-SHIFT-U			Makes the selection uppercase.
+		<li>ALT-U					Toggles the case of the selection.
+				
+		<li>CTRL-C					Copies the current selection to the clipboard
+		<li>CTRL-V					Pastes text from the clipboard to the current position.
+		<li>CTRL-X					Deletes selection from editor and puts it on the clipboard.
+
+		<li>CTRL-Y					Redoes the last undone command
+
+		<li>CTRL-Z					Undoes the last command
+				
+				
+		<li>ESCAPE 				    Clears the selection.
+
+		<li>DELETE 				    Deletes the character to the right of the cursor.
+		<li>CTRL-DELETE				Deletes the characters between the cursor and the end of the current word.
+
+		<li>BACK_SPACE			    Deletes the character to the left of the cursor.
+		<li>CTRL-BACK_SPACE			Deletes the characters between the cursor and the start of the current word.
+				
+		<li>TAB					    Indents the current selection one tab stop
+		<li>SHIFT-TAB				Unindents the current selection one tab stop
+				
+		<li>CTRL-F					Opens the find dialog
+		<li>ALT-F3					Opens the find dialog
+		<li>F3					    Finds the next occurence of the current search item
+		<li>SHIFT-F3				Finds the previous occurence of the current search item
+		<li>CTRL-F3					Finds the next instance of the selected text.
+		<li>CTRL-SHIFT-F3			Finds the previous instance of the selected text.
+</ul>
+<h2>Future Features</h2>
+<ul>
+    <li>Syntax highlighting
+    <li>Perl5 style regular expression search
+    <li>vi emulation (this is a low priority - if you think you my use the editor if it acts like vi let me know and I will make it a higher priority)
+    <li>Macros
+    <li>Help System
+</ul>
+<h2>Comments and Bugs</h2>
+Please send bugs to me at <a href="mailto:alan@oursland.net">alan@oursland.net</a>. I have a unit test suite using 
+<a href="http://junit.org/">JUnit</a>, but I know that there are holes. Any bugs will be entered into the suite
+to ensure proper elimination. In addition, if you like or dislike anything about the application, let me know. I
+love to get helpful feedback.
+<h2>Updates</h2>
+If you would like to know when new version are available, let me know at <a href="mailto:alan@oursland.net">alan@oursland.net</a>.
+<HR>
+<a href="/">Back</A>
+</BODY>
+</HTML>
+

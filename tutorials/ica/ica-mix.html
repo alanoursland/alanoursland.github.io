@@ -1,0 +1,105 @@
+<HTML>
+<HEAD>
+<TITLE>Finding the Mixing Matrix in ICA</TITLE>
+</HEAD>
+<BODY>
+<script type="text/javascript"><!--
+google_ad_client = "pub-6452059788192227";
+google_ad_width = 728;
+google_ad_height = 90;
+google_ad_format = "728x90_as";
+google_ad_type = "text";
+google_ad_channel ="8440106669";
+google_color_border = "2D5893";
+google_color_bg = "99AACC";
+google_color_link = "000000";
+google_color_url = "000099";
+google_color_text = "003366";
+//--></script>
+<script type="text/javascript"
+  src="http://pagead2.googlesyndication.com/pagead/show_ads.js">
+</script>
+
+<h1>Finding the Mixing Matrix</h1>
+
+<p>A method similar to Newton’s method is applied to the
+estimation of negentropy described above to find a mixed signal with minimum
+nongaussianity and maximum independence. </p>
+
+<p>A Taylor series can be used to approximate a function as
+follows:</p>
+
+<p style='margin-left:.5in'>f(x<sub>0</sub>+<span
+style='font-family:Symbol'>e</span>) = f(x<sub>0</sub>) + f’(x<sub>0</sub>)<span
+style='font-family:Symbol'>e</span><sup></sup></p>
+
+<p>If we are trying to find the zero of f(x) then <span
+style='font-family:Symbol'>e</span> can be described as the step needed from x<sub>0</sub>
+to make f(x<sub>0</sub>+<span style='font-family:Symbol'>e</span>)=0.</p>
+
+<p>So,
+<img width=73 height=47 src="image018.gif">
+</p>
+
+<p>Applied iteratively, we find Newton’s method:</p>
+
+<p>
+<img width=121 height=47 src="image020.gif">
+</p>
+
+<p>J(x) is the negentropy approximation. We want to find the
+minimum value of J(x) so we want to find a place where J’(x)=0. 
+Hyvärinen has a complex analysis showing how
+Newton’s method can be used to derive the following algorithm.
+</p>
+
+<p>A single column of W can be found as follows:</p>
+
+<ol style='margin-top:0in' start=1 type=1>
+ <li>select a random vector w with ||w||<sub>2</sub>=1</li>
+ <li>Let w<sup>+</sup> = mean(x*G’(w<sup>T</sup>x)) - mean(G’’(w<sup>T</sup>x))w</li>
+ <li>repeat until w<sup>T</sup>w is converges to 1</li>
+</ol>
+
+<p>The second equation is confusing and it is worth the time to show how it actually works.</p>
+<ul>
+ <li>w is a mixing vector. </li>
+ <li>w<sup>T</sup>x is a potential independent signal found by mixing measured signals</li>
+ <li>G’(w<sup>T</sup>x) and G’’(w<sup>T</sup>x) simply transform each value of the mixed signal by G’ and G’’. </li>
+ <li>x*G’(w<sup>T</sup>x) takes the inner product of each signal in X and the signal G’(w<sup>T</sup>x). The result is a vector with a number of elements equal to the number of signals.</li>
+ <li>mean(x*G’(w<sup>T</sup>x)) the same vector x*G’(w<sup>T</sup>x), but each element is divided by the number of samples in each signal. This seems to be a strange definition of mean.</li>
+ <li>mean(G’’(w<sup>T</sup>x)) is the average value of all of the values of in the signal G’’(w<sup>T</sup>x) and is a scalar value.</li>
+ <li>mean(x*G’(w<sup>T</sup>x)) - mean(G’’(w<sup>T</sup>x))w =&gt; vector - scalar*vector and the units work out.</li>
+</ul>
+
+<p>We can find multiple columns of W the same way, but we need
+to decorrelate the rows at each step to prevent multiple columns from
+converging to the same solution. This is similar to orthogonalization of
+eigenvectors. Gram-Schmidt can be used to orthogonalize each vector with the
+previously discovered vectors. </p>
+
+<p>Alternatively, all of the vectors can be calculated at once.
+The "square root" method is used to decorrelate all of the vectors at once.</p>
+
+<p style='margin-left:.5in'>W = (WW<sup>T</sup>)<sup>-1/2</sup>W</p>
+
+<p>This method requires an eigenvalue decomposition and is computationally expensive. </p>
+
+
+
+<p>This can also be calculated iteratively:</p>
+<OL>
+<li>W = W / sqrt(||WW<sup>T</sup>||)</li>
+<li>W = (3/2)*W - (1/2)*WW<sup>T</sup>W</li>
+<li>Repeat step 2 until convergence</li>
+</OL>
+
+<p>The norm is step one can be the 1-norm or 2-norm, but not the Frobenius norm.</p>
+
+<HR>
+<a href="index.html">Up</a><BR>
+<a href="ica-preprocess.html">Prev</a>
+Next
+</BODY>
+</HTML>
+

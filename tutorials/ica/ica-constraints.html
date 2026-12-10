@@ -1,0 +1,75 @@
+<HTML>
+<HEAD>
+<TITLE>ICA Constraints</TITLE>
+</HEAD>
+<BODY>
+<script type="text/javascript"><!--
+google_ad_client = "pub-6452059788192227";
+google_ad_width = 728;
+google_ad_height = 90;
+google_ad_format = "728x90_as";
+google_ad_type = "text";
+google_ad_channel ="8440106669";
+google_color_border = "2D5893";
+google_color_bg = "99AACC";
+google_color_link = "000000";
+google_color_url = "000099";
+google_color_text = "003366";
+//--></script>
+<script type="text/javascript"
+  src="http://pagead2.googlesyndication.com/pagead/show_ads.js">
+</script>
+
+<h1>Constraints</h1>
+<p>We cannot recover the "real" scale of S. Any scale of the
+original signals can be normalized by the mixing matrix W. If S’ is a set of
+signals with non-unit variances, then let M be a diagonal scaling matrix such
+that with that a<sub>ii</sub>S<sub>i</sub>’ results in a column whose elements
+have variance of one.</p>
+
+<p style='margin-left:.5in'>X = A’S’ = (A’M<sup>-1</sup>)(MS’) = AS</p>
+
+<p>Since the scale of the original signals cannot be recovered, we find signals with a variance of one by convention.</p>
+
+<p>The scaling matrix above could also be positive or negative. For this reason, ICA produces two answers for each independent component. It does not matter which of these are selected.</p>
+
+<p>There is no order to the independent signals either. Again, a permutation matrix can show that permuted columns have equivalent answers:</p>
+
+<p style='margin-left:.5in'>X = A’S’ = (A’P<sup>-1</sup>)(PS’) = AS</p>
+
+<p>The main constraint that allows a solution to be found is
+that the columns of S are statistically independent. Statistical independence
+is described in the next section. We can think of each signal as a random
+variable and we want to find a matrix W=A<sup>-1</sup> such that WX=S such that
+the signals in S are maximally independent. WX=S says that the each independent
+signal S<sub>i</sub> can be expressed as a linear combination of the signals in X.</p>
+
+<p>Note that A must be invertible for WX=S to be valid.<sub><o:p></o:p></sub></p>
+
+<p><a href="">Here is a review on introductory statistics </a> for the reader who needs it.</p>
+
+<p>The following graphs show readings from two gaussian
+signals, two uniform signals, and the S and X example signals from above.</p>
+
+<p align=center>
+<img width=256 height=192 src="image010.gif">
+<img width=256 height=192 src="image012.gif">
+</p>
+<p style='margin-left:.5in'><b>
+These graphs show the joint distribution between the
+two measured signals (X<sub>1</sub> and X<sub>2</sub>) and the two measured
+signals (S<sub>1</sub> and S<sub>2</sub>). These graphs were created with the
+following MATLAB commands:</b></p>
+
+<p style='margin-left:.5in'><em>
+plot(s1,s2,’o’);<br>
+plot(x1,x2,’o’);
+</em></p>
+
+<HR>
+<a href="index.html">Up</a><BR>
+<a href="ica-intro.html">Prev</a>
+<a href="ica-define.html">Next</a>
+</BODY>
+</HTML>
+

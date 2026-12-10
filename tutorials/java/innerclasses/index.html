@@ -1,0 +1,121 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 3.2//EN">
+<html>
+
+<head>
+	<title>Using Inner Classes (a very short tutorial)</title>
+</head>
+
+<body>
+<script type="text/javascript"><!--
+google_ad_client = "pub-6452059788192227";
+google_ad_width = 728;
+google_ad_height = 90;
+google_ad_format = "728x90_as";
+google_ad_type = "text";
+google_ad_channel ="8440106669";
+google_color_border = "2D5893";
+google_color_bg = "99AACC";
+google_color_link = "000000";
+google_color_url = "000099";
+google_color_text = "003366";
+//--></script>
+<script type="text/javascript"
+  src="http://pagead2.googlesyndication.com/pagead/show_ads.js">
+</script>
+
+<h1>Using Inner Classes</h1>
+<h2>(a very short tutorial)</h2>
+
+<h3>Introduction</h3>
+<p>I always forget how to do two things with inner classes and I
+always have trouble finding the information on the web. If you are
+reading this you probably have the same problem.</p>
+
+<p>This tutorial covers two aspects of inner classes:</p>
+
+<ol>
+
+<li>How to create inner classes outside of the enclosing class
+scope.</li>
+
+<li>How to access shadowed members of the enclosing class.</li>
+
+</ol>
+
+<h3>Issue 1: Creating Instances</h3>
+Non-static inner classes have a hidden reference to the enclosing
+class instance. This means you must have an instance of the
+enclosing class to create the inner class. You also have to use a
+special "new" function that correctly initializes the hidden
+reference to the enclosing class. The special "new" function is a
+member of the enclosing class. I haven't seen syntax like this
+anywhere else in the Java Pgramming Language, which is probably why
+I find it so hard to remember.
+
+<pre>
+	InnerClassTest o = new InnerClassTest();
+	InnerClassTest.ReallyInner i = o.new ReallyInner();
+</pre>
+
+<h3>Issue 2: Accessing Shadowed Members</h3>
+If an enclosing class has a non-static function "foo()", a
+non-static inner class can access that method by calling
+"this.foo()" or just "foo()". What if the inner class also has a
+method "foo()"? How can it access the "foo()" in the enclosing
+class? It has to access that hidden reference. Again, this syntax
+looks strange to me. It looks like you are accessing a static
+member of the enclosing class.
+
+<pre>
+	InnerClassTest.this.foo();
+</pre>
+
+There used to be a different way to access the enclosing class. You
+used "this$0" or "this$1", where the trailing number indicated how
+many levels up the enclosing hierarchy you wanted to access.
+Someone decided that the '$' made tokenization of the language more
+difficult and changed the spec.
+
+<h3>Conclusion</h3>
+
+That's it. A complete listing of source code demonstrating this
+follows and is linked below.
+
+<p><a href="InnerClassTest.java">InnerClassTest.java</a></p>
+
+<pre>
+
+public class InnerClassTest {
+	public void foo() {
+        System.out.println("Outer class");
+	}
+	
+	public class ReallyInner {
+	    public void foo() {
+	        System.out.println("Inner class");
+	    }
+	
+	    public void test() {
+	        this.foo();
+	        InnerClassTest.this.foo();
+	    }
+	}
+	
+	public static void main(String[] args) {
+        InnerClassTest o = new InnerClassTest();
+        InnerClassTest.ReallyInner i = o.new ReallyInner();
+        i.test();
+	}
+}
+
+</pre>
+
+<hr>
+
+<a href="/">Back</a><BR>
+Copyright 2003 Alan Oursland
+
+</body>
+
+</html>
+

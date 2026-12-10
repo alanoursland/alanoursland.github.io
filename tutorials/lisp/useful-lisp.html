@@ -1,0 +1,73 @@
+<HTML> 
+<HEAD> 
+<TITLE>Useful Lisp Functions</TITLE> 
+</HEAD> 
+
+<script type="text/javascript"><!--
+google_ad_client = "pub-6452059788192227";
+google_ad_width = 728;
+google_ad_height = 90;
+google_ad_format = "728x90_as";
+google_ad_type = "text";
+google_ad_channel ="8440106669";
+google_color_border = "2D5893";
+google_color_bg = "99AACC";
+google_color_link = "000000";
+google_color_url = "000099";
+google_color_text = "003366";
+//--></script>
+<script type="text/javascript"
+  src="http://pagead2.googlesyndication.com/pagead/show_ads.js">
+</script>
+<P>
+This page contains Lisp functions I've written that I think may be of general use. These functions are provided with no license restrictions and no warranty.
+
+<hr>
+
+<h2>[Function] n-combination</h2>
+Generates a set of combinations containing indexes to a list.
+<dl>
+<dt>n <dd>0-indexed count to generate combination sets.
+</dl>
+<b>example: </b> (n-combination (1- (length '(a b c d)))) --> ((0) (1) (0 1) (2) (0 2) (1 2) (0 1 2) (3) (0 3) (1 3) (0 1 3) (2 3) (0 2 3) (1 2 3) (0 1 2 3))<br>
+<b>see also: </b> <a href="#index-append-combination">index-append-combination</a> <br>
+<pre>
+(defun n-combination (n)
+ (if (> n 0)
+  (let ((child (n-combination (1- n))))
+   (append
+    child
+    (list (list n))
+    (mapcar (lambda (x) (append x (list n))) child)
+  ))
+  '((0))
+))
+</pre>
+<hr>
+
+
+<h2>[Function] index-append-combination</h2>
+Generates a list of combinations from the combination list.
+<dl>
+<dt>comb <dd>A list of index lists.<br>
+<dt>lst  <dd>A list of lists to permute.<br>
+</dl>
+<b>example: </b>(index-append-combination '((0) (1) (0 1) (2) (0 2) (1 2) (0 1 2)) '((a) (b) (c d))) --> ((A) (B) (A B) (C D) (A C D) (B C D) (A B C D))<br>
+<b>note: </b>This can be used with a list of items by changing the loop clause 'append' to 'collect'.<br>
+<b>see also: </b> <a href="#n-combination">n-combination</a> <br>
+<pre>
+(defun index-append-combination (comb lst)
+ (loop for c in comb
+  collect 
+  (loop for i in c
+   append (nth i lst)
+)))
+</pre>
+<hr>
+<a href="/">Back</a>
+<hr>
+Change log:
+6/17/05 - created page. added n-combination, index-append-combination
+</BODY>
+</HTML>
+

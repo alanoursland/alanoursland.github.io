@@ -1,0 +1,74 @@
+<HTML>
+<HEAD>
+<TITLE>Estimating Independence in ICA</TITLE>
+</HEAD>
+<BODY>
+<script type="text/javascript"><!--
+google_ad_client = "pub-6452059788192227";
+google_ad_width = 728;
+google_ad_height = 90;
+google_ad_format = "728x90_as";
+google_ad_type = "text";
+google_ad_channel ="8440106669";
+google_color_border = "2D5893";
+google_color_bg = "99AACC";
+google_color_link = "000000";
+google_color_url = "000099";
+google_color_text = "003366";
+//--></script>
+<script type="text/javascript"
+  src="http://pagead2.googlesyndication.com/pagead/show_ads.js">
+</script>
+
+<h1>Estimating Independence</h1>
+<h3>Kurtosis</h3>
+
+<p>Kurtosis is the classical method of measuring
+nongaussianity. When data is preprocessed to have unit variance, kurtosis is
+equal to the fourth moment of the data. In an intuitive sense, kurtosis
+measured how "spikiness" of a distribution or the size of the tails. Kurtosis
+is extremely simple to calculate, however, it is very sensitive to outliers in
+the data set. It values may be based on only a few values in the tails which
+means that its statistical significance is poor. Kurtosis is not robust enough
+for ICA. </p>
+
+<h3>Negentropy</h3>
+
+<p>The entropy of a discrete signal is equal to the sum of the
+products of probability of each event and the log of those probabilities. A
+value called differential entropy can be found for continuous function that
+uses the integral of the function times the log of the function. Negentropy is
+simply the differential entropy of a signal y, minus the differential entropy
+of a gaussian signal with the same covariance of y. Negentropy is always
+positive and is zero only if the signal is a pure gaussian signal. It is stable
+but difficult to calculate.</p>
+
+<h3>Negentropy Approximation</h3>
+
+<p>An approach is used to approximate negentropy in a way that
+is computationally less expensive than calculating negentropy directly, but
+still more stable than kurtosis. The following equation approximates
+negentropy.</p>
+
+<p align=center>
+<img width=276 height=47 src="image014.gif">
+</p>
+
+<p>In this equation G(x) is some nonquadratic function, v is a gaussian variable with unit
+variance and zero mean, and k<sub>i</sub> is some constant value. If G(x) = x<sup>4</sup>
+this equation becomes equal to kurtosis. There are functions that can be used
+for G that give a good approximation to negentropy and are less sensitive to
+outliers than kurtosis. Two commonly used functions are:</p>
+
+<p align=center style='text-align:center'>
+<img width=152 height=85 src="image016.gif">
+</p>
+
+<p>These are called contrast functions.</p>
+<HR>
+<a href="index.html">Up</a><BR>
+<a href="ica-define.html">Prev</a>
+<a href="ica-preprocess.html">Next</a>
+</BODY>
+</HTML>
+

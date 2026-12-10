@@ -1,0 +1,99 @@
+<HTML>
+<HEAD>
+<TITLE>Using Antlr with Eclipse on Windows</TITLE>
+</HEAD>
+<BODY>
+<script type="text/javascript"><!--
+google_ad_client = "pub-6452059788192227";
+google_ad_width = 728;
+google_ad_height = 90;
+google_ad_format = "728x90_as";
+google_ad_type = "text";
+google_ad_channel ="8440106669";
+google_color_border = "2D5893";
+google_color_bg = "99AACC";
+google_color_link = "000000";
+google_color_url = "000099";
+google_color_text = "003366";
+//--></script>
+<script type="text/javascript"
+  src="http://pagead2.googlesyndication.com/pagead/show_ads.js">
+</script>
+
+<h1>Using Antlr with Eclipse on Windows</h1>
+<em>Alan Oursland</em>
+<P>
+This short and simple tutorial is written for Windows but uses platform independent tools.
+Simple adjust path names to adapt the tutorial to your platform.
+<P>
+<h2>Setup Environment</h2>
+Install <a href="http://eclipse.org/">Eclipse</a><BR>
+Unpack <a href="http://antlr.org/">Antlr</a> (<EM>assumed at "C:\antlr-2.7.2\"</EM>)<BR>
+Start Eclipse<BR>
+<P>
+<h2>Create a new Java project in Eclipse named "antl-examples"</h2>
+	File-New-Project<BR>
+	Select Java and Java Project.<BR>
+	Press Next.<BR>
+	Enter "antl-examples" as the project name<BR>
+	Press Next.<BR>
+	Make sure the src folder is "antlr-example/src"<BR>
+	Press Finish<BR>
+<P>
+<h2>Add the antlr.jar to the project classpath</h2>
+	Right click on the project name in the package explorer.<BR>
+	Select Properties<BR>
+	Select the Libraries tab.<BR>
+	Press the "Add External Jar" button.<BR>
+	Select "C:\antlr-2.7.2\antlr.jar" and press Open.	<BR>
+	Press Ok to close the Properties dialog.<BR>
+<P>
+<h2>Set up Antlr as an External Tool</h2>
+	Run-External Tools-Configure<BR>
+	Press New<BR>
+	As the Name: "Antlr Compiler"<BR>
+	As the Tool Location: "C:\jdk1.4.0\bin\javaw.exe" (you may need to adjust the path)<BR>
+	As the Tool Arguments: "-classpath C:\antlr-2.7.2\antlr.jar antlr.Tool ${resource_name}"<BR>
+		<EM>These arguments: <UL>
+            <LI>set the classpath
+            <LI>specify antlr.Tool as the main class
+            <LI>specify ${resource_name} as the file for antlr.Tool to process<BR>
+			    "${resource_name}" will be the name of a selected file.<BR>
+			    You can set this using the "Browse Variables" button.<BR>
+        </UL></EM>
+	As the Working Directory: "${container_loc}"<BR>
+		<EM>You can set this by selecting "Selected resource's container location" under the "Browse Options" button.<BR></EM>
+	Verify that "Block until tool terminates" and "Show execution log on console" are both checked.<BR>
+	Press OK.
+<P>
+<h2>Reference "<a href="http://www.antlr.org/fieldguide/start/index.html">Getting Started With ANTLR</a>"</h2>
+	Create "t.g" under the src directory and copy from "Getting Started".<BR>
+	Select "t.g"<BR>
+	Run-External Tools-Antlr Compiler<BR>
+	Refresh "src" (select and press F5, or right-click and select Refresh)<BR>
+		<EM>Eclipse will find and compile the newly created files.<BR>
+		You need to refresh the directories each time antlr is run.<BR></EM>
+	Create Main.java from "Getting Started"<BR>
+<P>
+<h2>Run the example</h2>
+	Open Main.java<BR>
+	Run-Run<BR>
+	Select "Java Application"<BR>
+	Press New<BR>
+	As Name: Antlr Example<BR>
+	As Project: antlr-examples (should default to this)<BR>
+	As Main class: Main (should default to this)<BR>
+	Press Apply<BR>
+	Press Run<BR>
+<P>
+<h2>Select the Console View tab at the bottom of the screen</h2>
+	Click in the console view.<BR>
+	Enter your name and press enter.<BR>
+<P>
+<h2>Congratulations!</h2>
+You have just created your first Antlr program.
+<HR>
+<a href="../..">Back</a>
+</BODY>
+</HTML>
+

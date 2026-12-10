@@ -1,0 +1,84 @@
+<HTML>
+<HEAD>
+<TITLE>Defining Independence in ICA</TITLE>
+</HEAD>
+<BODY>
+<script type="text/javascript"><!--
+google_ad_client = "pub-6452059788192227";
+google_ad_width = 728;
+google_ad_height = 90;
+google_ad_format = "728x90_as";
+google_ad_type = "text";
+google_ad_channel ="8440106669";
+google_color_border = "2D5893";
+google_color_bg = "99AACC";
+google_color_link = "000000";
+google_color_url = "000099";
+google_color_text = "003366";
+//--></script>
+<script type="text/javascript"
+  src="http://pagead2.googlesyndication.com/pagead/show_ads.js">
+</script>
+
+<h1>Defining Independence</h1>
+<p>Random variables A and B are independent if the conditional
+probability of A with respect to A is just the probability of A. In other
+words, knowing a value of B tells us nothing about A. This can be expressed as
+the equation:</p>
+
+<p style='margin-left:.5in'>P(A|B) = P(A)</p>
+
+<p>Since P(A|B) = P(A,B)/P(B), where P(A,B) is the joint
+density function of A and B.</p>
+
+<p><span style='mso-tab-count:1'>            </span>P(A,B) = P(A)*P(B)</p>
+
+<p>Another important feature of statistical independence is</p>
+
+<p style='margin-left:.5in'>mean(g<sub>1</sub>(A)g<sub>2</sub>(B)) = mean(g<sub>1</sub>(A)) mean(g<sub>2</sub>(B))</p>
+
+<p>for any functions g<sub>1</sub> and g<sub>2</sub> and A != B.</p>
+
+<p>We can also look at the covariance between A and B. </p>
+
+<p style='margin-left:.5in'>cov(A,B) = mean(A*B) != mean(A)*mean(B)</p>
+
+<p>For a random variable A, cov(A,A) is equal to the variance of A. If A and B are independent, then </p>
+
+<p style='margin-left:.5in'>mean(A*B) = mean(A)*mean(B)</p>
+
+<p>and the covariance will be zero. The covariance of two
+statistically independent variables is always zero. The converse is not always
+true. Just because the covariance is zero does not mean A and B are
+independent. However, in the special case of Gaussian variables, zero
+covariance does imply independence. This feature of Gaussian variables is used
+to find columns of W in WX=S. </p>
+
+<p>Previously we stated that each measured signal in X is a
+linear combination of the independent signals in S. The mixing matrix A is
+invertible such that A<sup>-1</sup>=W. Each of the dependent components in S
+can also be expressed as a linear combination of the measured signals in X
+(S=WX). </p>
+
+<p>The Central Limit Theorem states that the sum of several
+independent random variables, such as those in S, tends towards a Gaussian
+distribution. So x<sub>i </sub>= a<sub>1</sub>s<sub>1</sub> + a<sub>2</sub>s<sub>2</sub>
+is more gaussian than either s<sub>1</sub> or s<sub>2</sub>. For example, the
+sum of a pair of dice approximates a gaussian distribution with a mean of
+seven.</p>
+
+<p>The Central Limit Theorem implies that if we can find a
+combination of the measured signals in X with minimal gaussian properties, then
+that signal will be one of the independent signals. Once W is determined it is
+a simple matter to invert it to find A.</p>
+
+<p>In order to find this signal, some way to measure the
+nongaussianity of wX is needed. There are several ways to do this. </p>
+
+<HR>
+<a href="index.html">Up</a><BR>
+<a href="ica-constraints.html">Prev</a>
+<a href="ica-estimate.html">Next</a>
+</BODY>
+</HTML>
+

@@ -1,0 +1,82 @@
+<HTML>
+<HEAD>
+<TITLE>ICA Introduction</TITLE>
+</HEAD>
+<BODY>
+<script type="text/javascript"><!--
+google_ad_client = "pub-6452059788192227";
+google_ad_width = 728;
+google_ad_height = 90;
+google_ad_format = "728x90_as";
+google_ad_type = "text";
+google_ad_channel ="8440106669";
+google_color_border = "2D5893";
+google_color_bg = "99AACC";
+google_color_link = "000000";
+google_color_url = "000099";
+google_color_text = "003366";
+//--></script>
+<script type="text/javascript"
+  src="http://pagead2.googlesyndication.com/pagead/show_ads.js">
+</script>
+
+<h1>Introduction</h1>
+<p>Independent Component Analysis is a technique that recovers
+a set of independent signals from a set of measured signals. It is assumed that
+each measured signal is a linear combination of each of the independent
+signals, and that there are an equal number of measured signals and independent
+signals. The following diagrams show an example of two independent signals and
+two measured signals that are linear combinations of the independent signals.</p>
+
+<p align=center>
+<img width=256 height=192 src="image002.gif">
+<img width=257 height=192 src="image004.gif"><BR>
+<img width=256 height=192 src="image006.gif">
+<img width=256 height=192 src="image008.gif">
+<p style='margin-left:.5in'><b>These graphs show the measured signals X1 and X2 on the
+top, and the independent signals S1 and S2 on the bottom. Graphs generated with
+the MATLAB commands:</b></p>
+
+<p style='margin-left:.5in'><em>
+x = 0:pi/100:10*pi;<br>
+s1 = sin(0.2*x);<br>
+s2 = sin(2*x);<br>
+x1 = 0.1*s1+0.9*s2;<br>
+x2 = 0.9*s1+0.1*s2;<br>
+plot(x,s1)<br>
+plot(x,s2)<br>
+plot(x,x1)<br>
+plot(x,x2)<br>
+</em></p>
+
+<p>We will refer to each of the original independent signals as
+S<sub>i</sub> and to each of the linearly combined mixed signals a X<sub>i</sub>.
+X is a column vector of n measured signals.</p>
+
+<p>Each measured signal can be expressed as a linear
+combination of the original independent signals:</p>
+
+<p style='margin-left:.5in'>X<sub>i</sub> = a<sub>1</sub>S<sub>1</sub>+ a<sub>2</sub>S<sub>2</sub> + ... + a<sub>n</sub>S<sub>n</sub></p>
+
+<p>We can express the entire system of n measured signals as:</p>
+
+<p style='margin-left:.5in'>X = AS</p>
+
+<p style='mso-layout-grid-align:none;text-autospace:none'>where
+each row of X is a set of readings for each signal X<sub>i</sub>; each row of S
+is an original signal S<sub>i</sub>; and A is an n<span style='font-family:
+Symbol'>´</span>n mixing matrix that generates X from S.</p>
+
+
+<p>The goal of ICA is, given X, find S and A.</p>
+
+<p>At first glance, this problem seems severely under
+constrained. However, ICA is looking for specific features in S that allows
+
+<HR>
+<a href="index.html">Up</a><BR>
+Prev 
+<a href="ica-constraints.html">Next</a>
+</BODY>
+</HTML>
+

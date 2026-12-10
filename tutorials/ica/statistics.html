@@ -1,0 +1,109 @@
+<HTML>
+<HEAD>
+<TITLE>Introductory Statistics Review</TITLE>
+</HEAD>
+<BODY>
+<script type="text/javascript"><!--
+google_ad_client = "pub-6452059788192227";
+google_ad_width = 728;
+google_ad_height = 90;
+google_ad_format = "728x90_as";
+google_ad_type = "text";
+google_ad_channel ="8440106669";
+google_color_border = "2D5893";
+google_color_bg = "99AACC";
+google_color_link = "000000";
+google_color_url = "000099";
+google_color_text = "003366";
+//--></script>
+<script type="text/javascript"
+  src="http://pagead2.googlesyndication.com/pagead/show_ads.js">
+</script>
+
+<h1>Introductory Statistics Review</h1>
+<p>If we have a random continuous variable, we can talk about
+its distribution. A random distribution describes how often a random value will
+appear between with an interval. The area under the distribution curve within
+an interval is the probability that a value will occur within that interval.
+The area underneath the entire curve of a distribution function must be equal
+to one. Two common distributions are shown below: the Gaussian density function
+and the uniform density function.</p>
+
+<p align=center>
+<img border=0 width=256 height=192 src="image101.gif">
+<img border=0 width=256 height=192 src="image103.gif">
+</p>
+
+<p>These graphs show the density graphs for a gaussian variable and a uniform random variable.</p>
+
+<p>The distribution function of a random variable gives the
+chance that a random value is lower than some number. It graphs the integral of
+the density function from negative infinity to x. The density function is equal
+to the slope of the distribution function. The distribution functions for
+Gaussian and uniform random variables are also shown below. All distribution
+functions have a range from zero to one and are nondecreasing functions.</p>
+
+<p align=center>
+<img border=0 width=256 height=192 src="image105.gif">
+<img border=0 width=256 height=192 src="image107.gif">
+</p>
+
+<p>These graphs show the distribution graphs for a gaussian
+variable and a uniform random variable.</p>
+
+<p>Random variables have an expected value - also known as the
+mean. The expected value is easy to calculate by taking an average of a number
+of samples. It can also be found by finding the point at which the distribution
+function is equal to 0.5.</p>
+
+<p>Random variables also have a standard deviation. The
+standard deviation describes how far away from the mean most of the values will
+occur. The square of the standard deviation is called the variance. Variance is
+calculated by taking the mean of squares minus the squared mean.</p>
+
+<p style='margin-left:.5in'>var(x) = mean(x<sup>2</sup>) - mean(x)<sup>2</sup></p>
+
+<p>When we have more than one random variable we can talk about
+joint probability functions. The function D(x<sub>1</sub>,x<sub>2</sub>) is a
+joint probability function that gives the probability that random variables { X<sub>1</sub>&lt;x<sub>1</sub>,
+X<sub>2</sub>&lt;x<sub>2</sub>}. The volume under the joint probability density
+function for some range of x<sub>1</sub> and x<sub>2</sub> give the probability
+that both random values will occur within the range. We can get a good idea of
+what the joint probability density look like by graphing two sets of measure
+values.</p>
+
+<p align=center>
+<img border=0 width=256 height=192 src="image109.gif" v:shapes="_x0000_i1080">
+<img border=0 width=256 height=192 src="image111.gif" v:shapes="_x0000_i1081">
+</p>
+
+<p>These graphs show the joint distribution patterns for two
+gaussian variables and two uniform random variables respectively.</p>
+
+<p>The graphs in this appendix were created using the following
+MATLAB commands:</p>
+
+<p style='margin-left:.5in'><em>
+x = -2:1/100:2;<br>
+u(1:100)=0;<br>
+u(100:300)=0.5;<br>
+u(300:401)=1.0;<br>
+for i=1:401 g(i) = exp(-x(i)^2/2)/sqrt(2*pi); end<br>
+up(1:100)=0;<br>
+for i=100:300 up(i) = (i-100)/200; end<br>
+up(300:401)=1;<br>
+gp = erf(x);<br>
+plot(x,g)<br>
+plot(x,u)<br>
+plot(x,gp)<br>
+plot(x,up)<br>
+rg = randn(1000,2);<br>
+ru = rand(1000,2);<br>
+plot(rg(:,1), rg(:,2), ‘o’);<br>
+plot(ru(:,1), ru(:,2), ‘o’);<br>
+</em></p>
+
+<HR>
+<a href="index.html">Up</a>
+</BODY>
+</HTML>
