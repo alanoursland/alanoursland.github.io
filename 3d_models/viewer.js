@@ -2,7 +2,7 @@
   "use strict";
   const $ = id => document.getElementById(id);
   const stage = $("stage"), canvas = $("canvas"), notice = $("notice");
-  const samples = {parallax: "Parallax depth", stereo: "Direct stereo"};
+  const samples = {"relief-1": "Relief I", "relief-2": "Relief II"};
   const hosted = location.protocol === "https:" || location.protocol === "http:";
   $("server").hidden = !hosted;
   $("offline").hidden = hosted;
@@ -17,7 +17,7 @@
   try {
     renderer = new E.WebGLRenderer({canvas, antialias: true, alpha: true});
   } catch {
-    status("This viewer needs WebGL 2. Try a browser with hardware acceleration enabled.");
+    status("This browser could not display the model. Try another browser.");
     return;
   }
   const scene = new E.Scene(), camera = new E.PerspectiveCamera(32, 1, .001, 100);
@@ -30,9 +30,7 @@
   const rim = new E.DirectionalLight(0xc0dbff, 1.3);
   rim.position.set(1, -.35, .1);
   scene.add(new E.HemisphereLight(0xe5f2ff, 0x9ca1a5, 1.25), top, rim);
-  const clay = new E.MeshStandardMaterial({color: 0xdbd5c6, roughness: 1, side: E.DoubleSide});
-  const wire = new E.MeshBasicMaterial({color: 0x98cec6, wireframe: true, side: E.DoubleSide});
-  let current = null, mode = "texture", spin = false, start = 0, azimuth = 0;
+  let current = null, spin = false, start = 0, azimuth = 0;
   let generation = 0, objectUrl, frame = 0, request;
 
   function redraw() {
@@ -102,21 +100,13 @@
   controls.addEventListener("change", redraw);
   controls.addEventListener("start", () => rocking(false));
 
-  function appearance(value) {
-    mode = value;
-    if (current) current.parts.forEach(({mesh, original}) => {
-      mesh.material = mode === "clay" ? clay : mode === "wire" ? wire : original;
-    });
-    active("mode", mode);
-    redraw();
-  }
   function release(asset) {
     if (!asset) return;
     scene.remove(asset.root);
     const disposed = new Set();
-    for (const {mesh, original} of asset.parts) {
+    for (const mesh of asset.parts) {
       mesh.geometry.dispose();
-      for (const material of [].concat(original)) {
+      for (const material of [].concat(mesh.material)) {
         for (const tex of Object.values(material)) {
           if (tex?.isTexture && !disposed.has(tex)) {
             disposed.add(tex);
@@ -131,27 +121,25 @@
   async function parse(data) {
     const bytes = new DataView(data);
     if (data.byteLength < 20 || bytes.getUint32(0, true) !== 0x46546c67 || bytes.getUint32(4, true) !== 2)
-      throw new Error("Choose a glTF 2.0 binary (.glb).");
+      throw new Error("Choose a model saved as a .glb file.");
     const manager = new E.LoadingManager();
     manager.setURLModifier(url => {
       if (/^(data:|blob:)/.test(url)) return url;
-      throw new Error("Use a self-contained GLB with all resources embedded.");
+      throw new Error("Choose a model that includes all its images.");
     });
     const {scene:root} = await new E.GLTFLoader(manager).parseAsync(data, "");
     const box = new E.Box3().setFromObject(root);
     const center = box.getCenter(new E.Vector3()), size = box.getSize(new E.Vector3());
     const parts = [];
-    let triangles = 0;
     root.traverse(mesh => {
       if (!mesh.isMesh) return;
       const geo = mesh.geometry;
       if (!geo.attributes.normal) geo.computeVertexNormals();
-      triangles += (geo.index || geo.attributes.position).count / 3;
-      parts.push({mesh, original:mesh.material});
+      parts.push(mesh);
     });
     if (!parts.length || !Number.isFinite(size.length()) || size.length() <= 0)
-      throw new Error("No visible triangle surface was found.");
-    return {root, center, size, parts, triangles, bytes:data.byteLength};
+      throw new Error("There is nothing to display in this model.");
+    return {root, center, size, parts};
   }
   async function load({file, path, sample, share = false}) {
     const token = ++generation;
@@ -162,7 +150,7 @@
       let url;
       if (!file) {
         if (!hosted) {
-          status("This page was opened from disk.\nRun View Mesh Web.cmd or serve this folder over HTTP to load " + path + " automatically.");
+          status("Visit the website to see the collection, or choose Load model to open a file from your device.");
           return;
         }
         url = new URL(path, location.href);
@@ -173,7 +161,7 @@
       let asset = cached.get(sample);
       if (!asset) {
         const response = file || await fetch(url, {signal:request.signal, mode:"same-origin"});
-        if (!file && !response.ok) throw new Error("Could not load " + url.pathname + " (HTTP " + response.status + ").");
+        if (!file && !response.ok) throw new Error("Model unavailable.");
         const data = await response.arrayBuffer();
         if (token !== generation) return;
         asset = await parse(data);
@@ -196,21 +184,19 @@
       $("download").hidden = false;
       if (share) {
         const link = new URL(location.href);
-        if (sample === "parallax") link.searchParams.delete("model");
+        if (sample === "relief-1") link.searchParams.delete("model");
         else link.searchParams.set("model", path);
         history.replaceState(null, "", link);
       }
       $("name").textContent = sample ? samples[sample] : filename;
-      $("type").textContent = sample ? "ETH3D · Open front surface" : file ? "Local GLB" : "GLB";
-      $("stats").textContent = asset.triangles.toLocaleString("en-US") + " triangles  ·  " +
-        (asset.bytes / 1048576).toFixed(1) + " MiB";
       active("sample", sample);
-      appearance(mode);
+      redraw();
       if (!keepPose) fit();
       status("");
-    } catch (e) {
+    } catch {
       if (token !== generation) return;
-      status(e.message + "\nSelect Load model to try another GLB.");
+      status(file ? "Choose a valid .glb model with all images included." :
+        "Could not open this model. Check the address or choose another model.");
       if (current) setTimeout(() => { if (generation === token) status(""); }, 5000);
     }
   }
@@ -219,14 +205,13 @@
     load({sample, path, share});
   }
   buttons("sample").forEach(b => b.onclick = () => openPath(b.dataset.sample + ".glb", true));
-  buttons("mode").forEach(b => b.onclick = () => appearance(b.dataset.mode));
   $("reset").onclick = fit;
   $("orbit").onclick = () => rocking(!spin);
   $("expand").hidden = !document.fullscreenEnabled;
   $("expand").onclick = () => document.fullscreenElement ?
     document.exitFullscreen() : document.documentElement.requestFullscreen();
   $("load").onclick = () => {
-    $("model-path").value = new URLSearchParams(location.search).get("model") || "parallax.glb";
+    $("model-path").value = new URLSearchParams(location.search).get("model") || "relief-1.glb";
     $("source").showModal();
     if (hosted) $("model-path").select();
   };
@@ -250,12 +235,8 @@
     if ($("help").open || $("source").open || e.altKey || e.metaKey || e.ctrlKey || e.repeat) return;
     if (e.code === "Space" && e.target.tagName !== "BUTTON") { e.preventDefault(); rocking(!spin); }
     if (e.key.toLowerCase() === "r") fit();
-    if (e.code === "KeyH" || e.code === "KeyS") {
-      const key = e.code === "KeyH" ? "parallax" : "stereo";
-      buttons("sample").find(b => b.dataset.sample === key).click();
-    }
+    if (e.key === "1" || e.key === "2") openPath("relief-" + e.key + ".glb", true);
     if (e.key.toLowerCase() === "f" && document.fullscreenEnabled) $("expand").click();
-    if (["1","2","3"].includes(e.key)) appearance(["texture","clay","wire"][+e.key-1]);
   });
   window.addEventListener("dragover", e => { e.preventDefault(); document.body.classList.add("drag"); });
   window.addEventListener("dragleave", e => { if (!e.relatedTarget) document.body.classList.remove("drag"); });
@@ -265,5 +246,5 @@
     const file = e.dataTransfer.files[0];
     if (file) load({file});
   });
-  openPath(new URLSearchParams(location.search).get("model") || "parallax.glb");
+  openPath(new URLSearchParams(location.search).get("model") || "relief-1.glb");
 })();
