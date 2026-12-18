@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101519">
-<title>Relief · Model viewer</title>
+<title>Model viewer</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="viewer.css">
 <script defer src="engine.min.js"></script>
@@ -12,48 +12,58 @@
 </head>
 <body>
 <svg width="0" height="0" class="symbols" aria-hidden="true"><defs>
-<symbol id="mark" viewBox="0 0 32 32"><path d="m2 10 14-7 14 7-14 7zM2 16l14 7 14-7M2 22l14 7 14-7"/></symbol>
+<symbol id="mark" viewBox="0 0 32 32"><path d="M16 2 29 9.5v13L16 30 3 22.5v-13ZM3 9.5 16 17l13-7.5M16 17v13"/></symbol>
 <symbol id="open" viewBox="0 0 24 24"><path d="M3 18V5a1 1 0 0 1 1-1h6l2 3h7a1 1 0 0 1 1 1v2M3 19l3-8h16l-3 8Z"/></symbol>
 <symbol id="save" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
 <symbol id="home" viewBox="0 0 24 24"><path d="M4 4v6h6M4 10a8.3 8.3 0 1 1 .6 6"/></symbol>
 <symbol id="spin" viewBox="0 0 24 24"><path d="M7 8c-7 2-7 7 0 9 13 4 21-6 10-9m-10 5v4l-4 1"/><path d="M12 4v9"/></symbol>
 <symbol id="full" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></symbol>
 <symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16v-5m0-3v-.25"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path d="M6 4 20 12 6 20Z"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><path d="M8 4v16M16 4v16"/></symbol>
+<symbol id="move" viewBox="0 0 24 24"><path d="m3 11 18-8-8 18-2-8z"/></symbol>
+<symbol id="pose" viewBox="0 0 24 24"><path d="M3 6h5l2-3h4l2 3h5v14H3z"/><circle cx="12" cy="13" r="4"/></symbol>
 </defs></svg>
 <header>
   <div class="brand"><svg><use href="#mark"/></svg><h1>Model viewer</h1></div>
-  <nav aria-label="Models">
-    <button data-sample="relief-1" aria-pressed="false" title="Relief I (1)">Relief I</button>
-    <button data-sample="relief-2" aria-pressed="false" title="Relief II (2)">Relief II</button>
-  </nav>
+  <nav id="models" aria-label="Models"></nav>
   <div class="actions">
-    <button id="load"><svg><use href="#open"/></svg>Load model</button>
+    <button id="load" aria-label="Load model" title="Load model"><svg><use href="#open"/></svg><span>Load model</span></button>
     <a id="download" hidden title="Download model" aria-label="Download model"><svg><use href="#save"/></svg></a>
     <button id="about" aria-label="About and controls" title="About and controls"><svg><use href="#info"/></svg></button>
   </div>
 </header>
 <main id="stage">
-  <canvas id="canvas" aria-label="3D model. Drag to orbit, right-drag to pan and scroll to zoom."></canvas>
-  <div class="camera">
-    <button id="orbit" title="Rock the view back and forth (Space)" aria-pressed="false"><svg><use href="#spin"/></svg>Orbit</button>
-    <button id="reset" title="Reset camera (R)" aria-label="Reset camera"><svg><use href="#home"/></svg></button>
+  <canvas id="canvas" tabindex="0" aria-label="3D model" aria-describedby="guide"></canvas>
+  <div class="camera" role="group" aria-label="Camera controls">
+    <button id="orbit" title="Orbit around a point"><svg><use href="#spin"/></svg>Orbit</button>
+    <button id="explore" title="Move freely and turn in place"><svg><use href="#move"/></svg>Explore</button>
+    <span class="divider"></span>
+    <button id="playback" aria-label="Automatic turn" title="Automatic turn (Space)" aria-pressed="false"><svg><use href="#play"/></svg></button>
+    <button id="reset" title="Reset selected view (R)" aria-label="Reset selected view"><svg><use href="#home"/></svg></button>
     <button id="expand" title="Fullscreen (F)" aria-label="Fullscreen"><svg><use href="#full"/></svg></button>
   </div>
-  <div id="notice" role="status" aria-live="polite">Preparing viewer…</div>
+  <div id="notice" role="status" aria-live="polite">Opening collection…</div>
   <div id="drop">Drop a model here</div>
 </main>
 <footer>
-  <strong id="name" aria-live="polite">Relief</strong>
-  <span class="guide">Drag to rotate · Right-drag to pan · Scroll to zoom</span>
-  <span class="touch">Drag to rotate · Pinch to zoom</span>
+  <div class="caption">
+    <strong id="name" aria-live="polite"></strong>
+    <div id="description"></div>
+  </div>
+  <div class="bookmarks">
+    <span class="label"><svg><use href="#pose"/></svg>Views</span>
+    <div id="views" role="group" aria-label="Starting views"></div>
+  </div>
+  <div id="guide"></div>
 </footer>
 <dialog id="source" aria-labelledby="source-title">
   <form method="dialog"><button class="close" aria-label="Close">×</button></form>
   <h2 id="source-title">Load a model</h2>
   <form id="server">
     <label for="model-path">Model name or address on this site</label>
-    <input id="model-path" type="text" required autofocus spellcheck="false" placeholder="relief-1.glb">
-    <p class="credit">Enter a filename such as <b>relief-1.glb</b> or paste a link to a model on this site.</p>
+    <input id="model-path" type="text" required autofocus spellcheck="false" placeholder="model.glb">
+    <p class="credit">Enter a filename such as <b>model.glb</b> or paste a link to a model on this site.</p>
     <button type="submit">Load from server</button>
   </form>
   <p id="offline" hidden>Visit the website to see the collection, or choose a model from your device.</p>
@@ -64,11 +74,13 @@
 <dialog id="help">
   <form method="dialog"><button class="close" autofocus aria-label="Close">×</button></form>
   <h2>Viewing the collection</h2>
-  <p>Drag to rotate and scroll to zoom. Right-drag to pan. On a touch screen, use two fingers to zoom or pan.</p>
-  <p>Press <kbd>1</kbd> or <kbd>2</kbd> to switch models while keeping your viewpoint. Press <kbd>Space</kbd> for a gentle orbit, <kbd>R</kbd> to reset or <kbd>F</kbd> for fullscreen.</p>
-  <p>Choose <b>Load model</b> to open another model on this site. You can also drop a file here. Files from your device stay in your browser.</p>
+  <p><b>Orbit</b> circles a point. <b>Explore</b> turns in place and lets you fly through the scene. Drag to turn, right-drag to pan and scroll to move closer or farther. On touch screens, pan or pinch with two fingers.</p>
+  <p>Move with <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd>, go down with <kbd>Q</kbd> or up with <kbd>E</kbd>. Hold <kbd>Shift</kbd> for speed. Use the arrow keys to turn.</p>
+  <p>Choose a view to return to it. Press <kbd>R</kbd> to reset, <kbd>Space</kbd> to turn automatically, <kbd>F</kbd> for fullscreen, or <kbd>1</kbd>–<kbd>9</kbd> to select a model.</p>
+  <p>Copy the page address to share a starting view. Files dropped from your device stay in your browser.</p>
+  <details id="settings"><summary>Camera settings</summary><textarea id="pose-text" aria-label="Camera settings" rows="8" readonly></textarea></details>
   <hr>
-  <p class="credit">Relief I and II are adapted from <a href="https://www.eth3d.net/" target="_blank" rel="noopener">ETH3D Relief</a>, Schöps et al., 2017. Both models are licensed under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>.</p>
+  <p class="credit" id="credit"></p>
   <p class="credit"><a href="THREE-LICENSE.txt">Viewer credits</a></p>
 </dialog>
 </body>
